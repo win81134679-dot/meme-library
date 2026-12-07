@@ -23,7 +23,7 @@
 
 到 [Releases](https://github.com/win81134679-dot/meme-library/releases) 下載：
 
-- **電腦**：`meme-library-setup-<版本>.exe`。不需要系統管理員；第一次開同步時 Windows 防火牆會問一次（私人網路按「允許」）。
+- **電腦**：`meme-library-setup-<版本>.exe`。不需要系統管理員；第一次開同步時 Windows 防火牆會問一次，按「允許」。手機走 OpenVPN 時，VPN 網卡通常被當成「公用網路」，那一格也要勾；手機連不到時照 [`docs/安裝程式.md`〈手機連不到電腦時〉](docs/安裝程式.md#手機連不到電腦時) 查。
 - **手機**：`meme-library-<版本>.apk`（64 位元 Android 10 以上）。第一次要允許「安裝不明應用程式」。
 
 程式沒有程式碼簽章，Windows SmartScreen 與防毒可能會提醒，請自行判斷。

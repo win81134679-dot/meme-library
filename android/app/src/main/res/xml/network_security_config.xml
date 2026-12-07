@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  電腦的同步伺服器在區網／VPN 上講明文 http（docs/協定.md），自架的 S3 相容桶也可能是 http。
+  位址是使用者配對時才知道的任意私有 IP，domain-config 沒辦法寫網段，只能整個允許。
+  權杖不靠 TLS 保護：靠 VPN 本身加密、伺服器只綁私有網段、拒絕轉址（DirectClient）。
+-->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>

@@ -25,6 +25,7 @@ android {
     targetSdk = 36
     versionCode = appVersionCode
     versionName = appVersion
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
   // Release key lives in <repo>/signing/ (git-ignored). Without it, other machines still build, signed with the debug key.
   val signingDir = rootDir.resolve("../signing")
@@ -161,4 +162,8 @@ dependencies {
   testImplementation(libs.roborazzi)
   testImplementation(libs.roborazzi.compose)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
+  androidTestImplementation(libs.androidx.test.runner)
+  androidTestImplementation(libs.androidx.test.ext.junit)
+  androidTestImplementation(libs.junit)
+  androidTestImplementation(libs.kotlinx.coroutines.core)
 }

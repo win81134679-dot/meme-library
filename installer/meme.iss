@@ -100,7 +100,7 @@ Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#Aumid}"; ValueType: strin
 ; 防火牆規則要系統管理員；預設的一般權限安裝不做，第一次開同步時 Windows 會問一次（私人網路按「允許」）。
 ; 先刪同名舊規則再加，升級時不會累積；刪不到（第一次裝）回非 0 是正常的。
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FirewallRule}"""; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode; StatusMsg: "設定 Windows 防火牆…"
-Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow protocol=TCP localport=45790 profile=private enable=yes"; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode
+Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FirewallRule}"" dir=in action=allow protocol=TCP localport=45790 remoteip=localsubnet profile=private,public enable=yes"; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode
 ; 用一般權限啟動，不然拖放與剪貼簿會被 UAC 隔離
 Filename: "{app}\{#ExeName}"; Description: "立即啟動 {#AppName}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
