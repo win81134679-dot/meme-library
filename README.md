@@ -5,7 +5,7 @@
 
 - **Windows 桌面版**：Rust＋egui。
 - **Android 版**：Kotlin＋Jetpack Compose。
-- **同步**：電腦是正本。手機在同一個區網或 VPN 時直接跟電腦同步；連不到電腦時，可以改走你自己的 S3 相容儲存桶（Cloudflare R2、Backblaze B2、MinIO…，預設關）。
+- **同步**：雙向、自動，不用按按鈕。手機上收圖、加標籤、刪除，約 2 秒後到電腦；電腦上的新圖，手機 App 開著時約 15 秒內出現，一打開 App 也會馬上同步一次。電腦保存全部原圖。手機在同一個區網或 VPN 時直接跟電腦同步；連不到電腦時，可以改走你自己的 S3 相容儲存桶（Cloudflare R2、Backblaze B2、MinIO…，預設關）。
 
 ## 能做什麼
 

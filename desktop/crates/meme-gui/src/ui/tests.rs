@@ -361,6 +361,22 @@ fn add_from(store: &mut Store, device: &str, seq: u64, template: &MemeFacts) {
 }
 
 #[test]
+fn the_server_waking_the_window_shows_a_phones_pictures_at_once() {
+    let mut h = harness(1, PageArg::Wall);
+    let dir = h.state().dir.clone();
+    let template = app(&mut h).all[0].facts.clone();
+    let mut server_side = Store::open(&dir).unwrap();
+    add_from(&mut server_side, "phone-bbbbbbbbbbbbbbbb", 1, &template);
+    steps(&mut h, 1);
+    assert_eq!(app(&mut h).all.len(), 1, "還沒到每秒一次的輪詢，也沒被叫醒");
+    let flag = app(&mut h).sync_arrived.clone();
+    let wake = crate::app::sync_wake(&h.ctx, &flag);
+    wake();
+    steps(&mut h, 1);
+    assert_eq!(app(&mut h).all.len(), 2, "伺服器叫醒後下一格就看得到");
+}
+
+#[test]
 fn pictures_synced_from_a_phone_raise_one_notice_per_round() {
     let mut h = harness(1, PageArg::Wall);
     let dir = h.state().dir.clone();

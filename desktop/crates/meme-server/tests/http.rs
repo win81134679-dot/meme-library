@@ -1,5 +1,6 @@
 use std::net::SocketAddr;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use meme_core::model::{
@@ -18,6 +19,7 @@ struct TestServer {
     addr: SocketAddr,
     url: String,
     log: Arc<Mutex<Vec<String>>>,
+    wakes: Arc<AtomicUsize>,
     dir: tempfile::TempDir,
 }
 
@@ -27,9 +29,14 @@ impl TestServer {
         let store = Store::init(dir.path()).unwrap();
         let log = Arc::new(Mutex::new(Vec::new()));
         let sink = log.clone();
-        let host = Host::new(
+        let wakes = Arc::new(AtomicUsize::new(0));
+        let woken = wakes.clone();
+        let host = Host::with_wake(
             store,
             Box::new(move |l| sink.lock().unwrap().push(l.to_string())),
+            Box::new(move || {
+                woken.fetch_add(1, Ordering::SeqCst);
+            }),
         );
         let rt = tokio::runtime::Runtime::new().unwrap();
         let listener = rt
@@ -42,8 +49,13 @@ impl TestServer {
             addr,
             url: format!("http://{addr}"),
             log,
+            wakes,
             dir,
         }
+    }
+
+    fn wakes(&self) -> usize {
+        self.wakes.load(Ordering::SeqCst)
     }
 
     /// 另一個連線開同一個庫，就像另一個行程跑 `meme pair-pin`。
@@ -561,4 +573,43 @@ fn not_having_a_pin_waiting_is_not_counted_as_a_guess() {
     }
     let paired = client::pair(&srv.url, &PairSecret::Pin(srv.pin()), phone.device(), "x");
     assert!(paired.is_ok(), "{paired:?}");
+}
+
+/// 1×1 的 GIF：解得開，電腦才做得出縮圖。
+const TINY_GIF: &[u8] = &[
+    0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff,
+    0x00, 0x00, 0x00, 0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00, 0x3b,
+];
+
+#[test]
+fn what_a_phone_brings_wakes_the_computer_and_its_pictures_get_thumbnails() {
+    let srv = TestServer::start();
+    let (_t, mut phone) = lib();
+    let token = srv.pair(&phone);
+    let mut peer = HttpPeer::new(&srv.url, &token);
+    sync::run(&mut phone, &mut peer, SyncOptions::default()).unwrap();
+    assert_eq!(srv.wakes(), 0, "沒有新東西不該叫醒電腦");
+
+    add_with_blob(&mut phone, TINY_GIF);
+    sync::run(&mut phone, &mut peer, SyncOptions::default()).unwrap();
+    assert!(
+        srv.wakes() >= 2,
+        "新的 Change 與原圖各叫醒一次，實際 {}",
+        srv.wakes()
+    );
+    let host = Store::open(srv.dir.path()).unwrap();
+    assert!(
+        host.thumb_path(&Sha256::of(TINY_GIF)).is_file(),
+        "手機傳來的原圖，電腦要自己做縮圖"
+    );
+    assert!(
+        srv.logged().iter().any(|l| l.contains("received")),
+        "{:?}",
+        srv.logged()
+    );
+
+    let before = srv.wakes();
+    sync::run(&mut phone, &mut peer, SyncOptions::default()).unwrap();
+    assert_eq!(srv.wakes(), before, "重跑一輪全是重複，不該再叫醒");
 }

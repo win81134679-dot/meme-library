@@ -74,7 +74,13 @@ impl Server {
     }
 
     /// 開伺服器，等到每個位址都綁好（或失敗）才回來。`port` 給 0 是讓系統挑（測試用）。
-    pub fn start(dir: &Path, binding: Binding, port: u16) -> Server {
+    /// `wake`：手機推來新的 `Change` 或原圖時，在伺服器的執行緒上呼叫。
+    pub fn start(
+        dir: &Path,
+        binding: Binding,
+        port: u16,
+        wake: Arc<dyn Fn() + Send + Sync>,
+    ) -> Server {
         let log = Arc::new(Mutex::new(Vec::new()));
         let ips: Vec<IpAddr> = match binding {
             Binding::Off => return Server::off(),
@@ -104,7 +110,7 @@ impl Server {
             }
         };
         let sink = log.clone();
-        let host = server::Host::new(
+        let host = server::Host::with_wake(
             store,
             Box::new(move |line| {
                 let mut l = sink.lock().unwrap_or_else(|e| e.into_inner());
@@ -112,6 +118,7 @@ impl Server {
                 let over = l.len().saturating_sub(LOG_LINES);
                 l.drain(..over);
             }),
+            Box::new(move || wake()),
         );
         let (tx, rx) = mpsc::channel::<Result<Vec<SocketAddr>, String>>();
         let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
@@ -247,7 +254,7 @@ mod tests {
     #[test]
     fn local_only_server_answers_status_on_localhost() {
         let (tmp, _store, _) = crate::catalog::tests::library(1);
-        let server = Server::start(tmp.path(), Binding::LocalOnly, 0);
+        let server = Server::start(tmp.path(), Binding::LocalOnly, 0, Arc::new(|| {}));
         let ServerState::Running(addrs) = &server.state else {
             panic!("伺服器沒開起來：{:?}", server.state);
         };
@@ -268,7 +275,7 @@ mod tests {
     #[test]
     fn a_stopped_server_no_longer_accepts_connections() {
         let (tmp, _store, _) = crate::catalog::tests::library(1);
-        let mut server = Server::start(tmp.path(), Binding::LocalOnly, 0);
+        let mut server = Server::start(tmp.path(), Binding::LocalOnly, 0, Arc::new(|| {}));
         let ServerState::Running(addrs) = server.state.clone() else {
             panic!("伺服器沒開起來：{:?}", server.state);
         };
@@ -289,7 +296,7 @@ mod tests {
     fn off_means_no_server() {
         let tmp = tempfile::tempdir().unwrap();
         assert_eq!(
-            Server::start(tmp.path(), Binding::Off, 0).state,
+            Server::start(tmp.path(), Binding::Off, 0, Arc::new(|| {})).state,
             ServerState::Off
         );
     }
@@ -298,7 +305,13 @@ mod tests {
     fn a_missing_library_is_a_failure_not_a_crash() {
         let tmp = tempfile::tempdir().unwrap();
         assert!(matches!(
-            Server::start(&tmp.path().join("沒有這個庫"), Binding::LocalOnly, 0).state,
+            Server::start(
+                &tmp.path().join("沒有這個庫"),
+                Binding::LocalOnly,
+                0,
+                Arc::new(|| {})
+            )
+            .state,
             ServerState::Failed(_)
         ));
     }

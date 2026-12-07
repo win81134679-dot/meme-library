@@ -362,7 +362,12 @@ impl App {
             self.server.stop();
             self.notify("已暫停同步；手機與雲端都不會收送，按「繼續同步」恢復");
         } else if !self.headless && !self.other_instance {
-            self.server = Server::start(&self.dir, self.resident.binding, meme_server::PORT);
+            self.server = Server::start(
+                &self.dir,
+                self.resident.binding,
+                meme_server::PORT,
+                crate::app::sync_wake(&self.ctx, &self.sync_arrived),
+            );
             self.notify("同步恢復了");
         }
         self.update_menu();

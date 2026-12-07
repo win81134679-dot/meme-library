@@ -191,6 +191,8 @@ pub struct App {
     pub pairing: Option<Pairing>,
     pub qr_hidden: bool,
     pub server: Server,
+    /// 伺服器收到手機帶來的新東西時設起來；下一格重讀清單、重試讀不到的縮圖。
+    pub sync_arrived: Arc<AtomicBool>,
     ocr: Option<OcrWorker>,
     pub ocr_lang: Result<LanguageStatus, String>,
     pub ocr_counts: OcrCounts,
@@ -249,10 +251,16 @@ impl App {
         let cat = Catalog::open(&start.dir)?;
         let (config, config_warning) = start.config_file.load();
         let headless = args.headless();
+        let sync_arrived = Arc::new(AtomicBool::new(false));
         let server = if headless || start.other_instance {
             Server::off()
         } else {
-            Server::start(&start.dir, start.binding, meme_server::PORT)
+            Server::start(
+                &start.dir,
+                start.binding,
+                meme_server::PORT,
+                sync_wake(&ctx, &sync_arrived),
+            )
         };
         let (ocr, ocr_lang) = start_ocr(&start.dir, headless);
         let mut app = App {
@@ -303,6 +311,7 @@ impl App {
             pairing: None,
             qr_hidden: false,
             server,
+            sync_arrived,
             ocr,
             ocr_lang,
             ocr_counts: OcrCounts::default(),
@@ -607,6 +616,11 @@ impl App {
             self.drag_hover = crate::dropfiles::hover();
         }
         self.poll_job();
+        if self.sync_arrived.swap(false, Ordering::SeqCst) {
+            // 手機先推 AddMeme 再補原圖：剛推來時縮圖與原圖都還沒到，那格記成讀不到，原圖到了要再讀一次。
+            self.thumbs.retry_failed();
+            self.dirty = true;
+        }
         if !self.queued_inputs.is_empty() && self.job.is_none() {
             let inputs = std::mem::take(&mut self.queued_inputs);
             self.start_job(inputs);
@@ -1920,4 +1934,14 @@ fn start_ocr(dir: &Path, headless: bool) -> (Option<OcrWorker>, Result<LanguageS
 #[cfg(not(windows))]
 fn start_ocr(_dir: &Path, _headless: bool) -> (Option<OcrWorker>, Result<LanguageStatus, String>) {
     (None, Err("這個平台沒有內建的文字辨識".into()))
+}
+
+/// 給同步伺服器的叫醒：記下「有新東西」並請畫面馬上畫一格，視窗閒著也會重讀。
+pub fn sync_wake(ctx: &egui::Context, flag: &Arc<AtomicBool>) -> Arc<dyn Fn() + Send + Sync> {
+    let ctx = ctx.clone();
+    let flag = flag.clone();
+    Arc::new(move || {
+        flag.store(true, Ordering::SeqCst);
+        ctx.request_repaint();
+    })
 }

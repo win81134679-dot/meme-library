@@ -30,17 +30,26 @@ pub const BLOB_BODY_MAX: usize = 64 * 1024 * 1024;
 
 pub type Log = Box<dyn Fn(&str) + Send + Sync>;
 
+/// 用戶端帶來新的 `Change` 或原圖時呼叫：GUI 拿它叫醒畫面重讀，不必等滑鼠動。
+pub type Wake = Box<dyn Fn() + Send + Sync>;
+
 pub struct Host {
     store: Mutex<Store>,
     log: Log,
+    wake: Wake,
     throttle: Mutex<PairThrottle>,
 }
 
 impl Host {
     pub fn new(store: Store, log: Log) -> Arc<Host> {
+        Host::with_wake(store, log, Box::new(|| {}))
+    }
+
+    pub fn with_wake(store: Store, log: Log, wake: Wake) -> Arc<Host> {
         Arc::new(Host {
             store: Mutex::new(store),
             log,
+            wake,
             throttle: Mutex::new(PairThrottle::default()),
         })
     }
@@ -343,7 +352,16 @@ async fn push(
     let body = body.map_err(|e| ApiError::bad_body(&e, e.status()))?;
     let req: PushRequest = serde_json::from_slice(&body)
         .map_err(|e| ApiError::bad_body(e, StatusCode::BAD_REQUEST))?;
+    let from = who.clone();
     let results = with_store(&host, move |s| sync::accept_push(s, &who, &req.changes)).await?;
+    let new = results
+        .iter()
+        .filter(|r| **r == sync::ApplyResult::New)
+        .count();
+    if new > 0 {
+        (host.log)(&format!("received {new} changes from {from}"));
+        (host.wake)();
+    }
     Ok(axum::Json(sync::PushResponse { results }).into_response())
 }
 
@@ -405,6 +423,10 @@ async fn put_blob(
     let sha = parse_sha(&sha)?;
     let body = body.map_err(|e| ApiError::bad_body(&e, e.status()))?;
     let wrote = with_store(&host, move |s| sync::write_blob(s, &sha, &body)).await?;
+    if wrote {
+        (host.log)(&format!("received blob {sha}"));
+        (host.wake)();
+    }
     Ok(if wrote {
         StatusCode::CREATED
     } else {

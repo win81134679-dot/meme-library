@@ -398,7 +398,12 @@ pub fn write_blob(store: &Store, sha: &Sha256, bytes: &[u8]) -> Result<bool> {
         });
     }
     let kind = blob_kind(store, sha)?.ok_or(SyncError::NotFound)?;
-    Ok(write_atomic(&store.blob_path(sha, kind), bytes)?)
+    let wrote = write_atomic(&store.blob_path(sha, kind), bytes)?;
+    if !store.thumb_path(sha).is_file() {
+        // 縮圖只是快取：做不出來（原圖解不開）時畫面改讀原圖，不讓整個上傳失敗。
+        let _ = crate::ingest::rebuild_thumb(store, sha, kind);
+    }
+    Ok(wrote)
 }
 
 fn write_thumb(store: &Store, sha: &Sha256, bytes: &[u8]) -> Result<bool> {

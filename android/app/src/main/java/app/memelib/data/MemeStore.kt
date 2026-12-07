@@ -40,6 +40,11 @@ class MemeStore private constructor(
   /** Every picture that has an AddMeme, trashed ones included, newest first. */
   val memes: StateFlow<List<Meme>> get() = _memes
 
+  private val _recorded = MutableStateFlow(0L)
+
+  /** Goes up once for every change this phone records (not for ones pulled in): what has to be sent to the computer. */
+  val recorded: StateFlow<Long> get() = _recorded
+
   fun find(id: MemeId): Meme? = view(id)
 
   /** Identical bytes are the same picture: used to refuse duplicates. Trashed copies count. */
@@ -51,6 +56,7 @@ class MemeStore private constructor(
   suspend fun record(op: Op): Change = writer.withLock {
     val change = Change(Seq(nextSeq), deviceId, Lamport(clock + 1), Time(now()), op)
     applyLocked(change)
+    _recorded.value += 1
     change
   }
 

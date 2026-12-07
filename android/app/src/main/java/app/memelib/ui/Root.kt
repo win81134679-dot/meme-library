@@ -260,7 +260,6 @@ private fun RootContent(
           detailId = m.id.value
           graph.scheduleOcr()
           if (share) shareOut(listOf(m)) else host.toast("已另存成新的一張，原圖沒有改")
-          if (pcs.isNotEmpty()) scope.launch { graph.sync.syncAll() }
         },
       )
     }

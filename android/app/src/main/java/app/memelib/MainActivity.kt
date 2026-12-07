@@ -102,6 +102,16 @@ class MainActivity : ComponentActivity() {
     (application as MemeApp).graph.updater.autoCheck()
   }
 
+  override fun onStart() {
+    super.onStart()
+    (application as MemeApp).graph.autoSync.foreground(true)
+  }
+
+  override fun onStop() {
+    (application as MemeApp).graph.autoSync.foreground(false)
+    super.onStop()
+  }
+
   private fun request(intent: Intent): OpenRequest? =
     intent.getStringExtra(EXTRA_OPEN)?.let { OpenRequest(it, intent.getBooleanExtra(EXTRA_EDIT, false)) }
 

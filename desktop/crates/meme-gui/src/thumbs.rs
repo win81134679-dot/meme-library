@@ -181,6 +181,11 @@ impl Thumbs {
         }
     }
 
+    /// 讀不到的那幾格下次畫到時再讀一次（同步剛補上原圖或縮圖）。
+    pub fn retry_failed(&mut self) {
+        self.failed.clear();
+    }
+
     pub fn clear(&mut self) {
         self.thumbs.clear();
         self.bigs.clear();

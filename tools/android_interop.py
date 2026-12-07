@@ -13,7 +13,8 @@ r"""Android 直連同步對真的 `meme serve` 的實機驗證：跑 Kotlin 的 
 3. （沒給 --qr-only 時）用 make_demo_library.py 產兩組假圖（電腦 12 張、手機 3 張），寫 %USERPROFILE%\.meme-build\interop.json
    （ASCII 路徑：Gradle 的測試 JVM 用 ANSI 字碼頁讀自己的參數，中文路徑會壞），
    跑 `gradlew testDebugUnitTest --tests app.memelib.sync.InteropTest --rerun -Pmeme.interop=<那個檔>`。
-   InteropTest 自己開 `meme serve --bind 127.0.0.1`、`meme pair-pin`、配對、四輪同步、`meme dump` 逐張比對，最後關掉伺服器。
+   InteropTest 自己開 `meme serve --bind 127.0.0.1`、`meme pair-pin`、配對、四輪同步、`meme dump` 逐張比對，最後關掉伺服器；
+   另一個測試讓 AutoSync 自己跑：手機改的幾秒內到電腦、電腦 `meme tag` 的幾秒內到手機（兩個測試都要跑到）。
 4. 確認測試真的跑了（不是被跳過）、沒有殘留的 meme-interop.exe，結果寫到 out\android-interop\run.txt。
 """
 from __future__ import annotations
@@ -199,7 +200,7 @@ def main() -> int:
             lines += ["", report.read_text(encoding="utf-8").rstrip()]
         if gradle.returncode != 0:
             lines += ["", "gradle 輸出：", (gradle.stdout + gradle.stderr)[-4000:]]
-        ran = result["tests"] == 1 and result["skipped"] == 0 and result["failures"] == 0 and result["errors"] == 0
+        ran = result["tests"] == 2 and result["skipped"] == 0 and result["failures"] == 0 and result["errors"] == 0
         gradle_ok = gradle.returncode == 0 and ran
 
     left = leftovers()

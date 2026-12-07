@@ -39,6 +39,13 @@ import app.memelib.model.Derived
 import app.memelib.model.EditDocJson
 import app.memelib.pair.PairToken
 import app.memelib.pair.PairingPayload
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -298,6 +305,74 @@ class InteropTest {
     } finally {
       db.close()
       File(cfg.work, "interop-report.txt").writeText(log.toString(), Charsets.UTF_8)
+    }
+  }
+
+  /**
+   * Nobody presses "sync": AutoSync wired the way the app wires it (local changes kick it, being in front runs it on a
+   * timer) has to carry a phone edit to the real computer and a `meme tag` on the computer back to the phone in seconds.
+   */
+  @Test
+  fun autoSyncCarriesEditsBothWaysWithoutAnyoneAsking() = runBlocking {
+    val cfg = config()
+    assumeTrue("沒給 -Pmeme.interop，跳過（用 tools/android_interop.py 跑）", cfg != null)
+    cfg!!
+    val lib = File(cfg.work, "auto-lib").apply { deleteRecursively() }
+    val phoneFiles = File(cfg.work, "auto-phone").apply { deleteRecursively() }
+    meme(cfg, "init", "--library", lib.path)
+    meme(cfg, "add", cfg.pcImages.path, "--library", lib.path)
+    val port = freePort()
+    val addr = "127.0.0.1:$port"
+    server = ProcessBuilder(cfg.exe.path, "serve", "--library", lib.path, "--bind", "127.0.0.1", "--port", port.toString())
+      .redirectErrorStream(true).redirectOutput(File(cfg.work, "auto-serve.log")).start()
+    waitUntilUp(addr)
+    val pin = meme(cfg, "pair-pin", "--library", lib.path).lines().first().trim()
+
+    val db = Room.inMemoryDatabaseBuilder(context, MemeDatabase::class.java).allowMainThreadQueries().build()
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    try {
+      val store = MemeStore.open(db)
+      val blobs = Blobs(phoneFiles)
+      val paired = DirectPairing(store.deviceId, "InteropTest").pairWithCode(Pin.parse(pin), listOf(addr)) as PairOutcome.Paired
+      val peer = DirectClient(addr).peer(paired.link.token)
+      var rounds = 0
+      val auto = AutoSync(scope, round = { DirectSync(store, blobs).run(peer); rounds++; true }, debounceMs = 300, fastEveryMs = 1_000)
+      scope.launch { store.recorded.drop(1).collect { auto.localChanged() } }
+
+      suspend fun waitFor(what: String, ok: suspend () -> Boolean): Long {
+        val start = System.currentTimeMillis()
+        while (!ok()) {
+          check(System.currentTimeMillis() - start < 10_000) { "10 秒內沒有做到：$what" }
+          delay(100)
+        }
+        return System.currentTimeMillis() - start
+      }
+
+      auto.foreground(true)
+      val pcCount = meme(cfg, "dump", "--library", lib.path).trimEnd('\n').lines().size - 1
+      val tOpen = waitFor("打開 App 就拉到電腦的圖") { store.memes.value.size == pcCount }
+      note("自動同步：打開後 $tOpen ms 拉到電腦的 $pcCount 張")
+      val target = store.memes.value.first()
+
+      store.record(Op.TagAdd(target.id, TagId.parse("手機自動")))
+      val tUp = waitFor("手機加的標籤到電腦") {
+        meme(cfg, "dump", "--library", lib.path).lines().any { it.contains(target.id.value) && it.contains("手機自動") }
+      }
+      note("自動同步：手機加標籤 $tUp ms 後電腦的 dump 看得到")
+
+      meme(cfg, "tag", target.id.value, "電腦自動", "--library", lib.path)
+      val tDown = waitFor("電腦加的標籤到手機") { store.find(target.id)!!.tags.contains(TagId.parse("電腦自動")) }
+      note("自動同步：電腦 meme tag $tDown ms 後手機看得到（前景每 1 秒一輪），共 $rounds 輪")
+
+      auto.foreground(false)
+      delay(300)
+      val parked = rounds
+      delay(2_500)
+      assertEquals("離開前景就不再定時同步", parked, rounds)
+    } finally {
+      scope.cancel()
+      db.close()
+      File(cfg.work, "auto-report.txt").writeText(log.toString(), Charsets.UTF_8)
     }
   }
 }

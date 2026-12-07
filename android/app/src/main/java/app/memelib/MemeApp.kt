@@ -13,13 +13,16 @@ import app.memelib.editor.FontBook
 import app.memelib.ocr.MlKitOcrEngine
 import app.memelib.ocr.OcrRunner
 import app.memelib.share.Importer
+import app.memelib.sync.AutoSync
 import app.memelib.sync.PhoneSync
+import app.memelib.sync.SyncOutcome
 import app.memelib.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -41,6 +44,19 @@ class Graph(app: Application) {
   val updater = Updater.create(app, scope)
   private val ocrLock = Mutex()
   private val ocrEngine = MlKitOcrEngine()
+
+  /** Rounds with every paired computer after each change made here, on opening the app, and every 15 s while it is open. */
+  val autoSync = AutoSync(scope, round = {
+    val outcomes = sync.syncAll().values
+    if (outcomes.any { (it is SyncOutcome.Direct && it.report.pulledNew > 0) || (it is SyncOutcome.Cloud && it.pulled.applied > 0) }) {
+      scheduleOcr()
+    }
+    outcomes.any { it is SyncOutcome.Direct }
+  })
+
+  init {
+    scope.launch { store.await().recorded.drop(1).collect { autoSync.localChanged() } }
+  }
 
   suspend fun importer() = Importer(store.await(), blobs)
 

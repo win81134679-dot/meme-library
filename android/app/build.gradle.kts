@@ -157,6 +157,7 @@ dependencies {
   testImplementation(libs.okhttp.mockwebserver)
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.core)
+  testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.robolectric)
   testImplementation(libs.roborazzi)
