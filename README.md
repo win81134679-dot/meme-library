@@ -50,7 +50,7 @@ cd android
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-安裝檔用 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 編：`powershell -File tools\build-installer.ps1 [-Apk]`，產物在 `dist\`。
+安裝檔用 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 編：`powershell -File tools\build-installer.ps1 [-Apk]`，產物在 `out\installer\`；`dist\v<版本>\` 只放發佈到 GitHub 的正式版。
 沒有發佈用的金鑰（`signing\`，不在 repo 裡）時，Android release 會用 debug 金鑰簽並印警告。
 
 ## 文件

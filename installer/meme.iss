@@ -23,7 +23,7 @@
   #define ReleaseDir "..\desktop\target\release"
 #endif
 #ifndef OutputDir
-  #define OutputDir "..\dist"
+  #define OutputDir "..\out\installer"
 #endif
 
 [Setup]

@@ -11,3 +11,6 @@ dist/
 .impeccable/config.local.json
 __pycache__/
 /梗圖/
+
+# Claude Code 本機設定（推送權限等），不進版本庫
+.claude/

@@ -1,9 +1,10 @@
 ﻿# 編 Windows 安裝程式與 Android release APK。只編譯，不執行安裝檔；要裝由使用者自己雙擊。
 #
-# 桌面：cargo build --release（--remap-path-prefix 去掉本機路徑）→ 掃 exe 有沒有本機路徑 → ISCC → dist\梗圖庫-Setup-v<版本>.exe
+# 桌面：cargo build --release（--remap-path-prefix 去掉本機路徑）→ 掃 exe 有沒有本機路徑 → ISCC → out\installer\梗圖庫-Setup-v<版本>.exe
+# dist\ 只放已發佈的正式版，由 tools\publish_release.py 在 gh release create 成功後才放進去。
 # 用法：powershell -File tools\build-installer.ps1 [-SkipCargo] [-Apk] [-SkipDesktop] [-SelfTest]
 #   -SkipCargo      不重編，直接用 target 裡現有的 exe（仍會掃路徑）
-#   -Apk            另外跑 gradle assembleRelease，用 apksigner 驗簽，複製成 dist\梗圖庫-v<版本>.apk
+#   -Apk            另外跑 gradle assembleRelease，用 apksigner 驗簽，複製成 out\installer\梗圖庫-v<版本>.apk
 #   -SkipDesktop    只做 -Apk，不編桌面也不打包安裝檔
 #   -SelfTest       只驗路徑掃描器：含本機路徑的假檔要被抓到、乾淨的假檔要過；假檔留在 out\selftest\
 #   -ExtraCargoArgs 附加給 cargo build 的參數，例如 '--config','profile.release.package.meme-core.codegen-units=22'
@@ -60,8 +61,8 @@ if ($SelfTest) {
 # 版本號的正本是 repo 根目錄的 VERSION（tools\bump_version.py 改）；Cargo.toml 跟它不同時 cargo 本身就編不過
 $version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Encoding ASCII -TotalCount 1).Trim()
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION 不是 x.y.z：$version" }
-$dist = Join-Path $root 'dist'
-New-Item -ItemType Directory -Force -Path $dist | Out-Null
+$buildOut = Join-Path $root 'out\installer'
+New-Item -ItemType Directory -Force -Path $buildOut | Out-Null
 
 if (-not $SkipDesktop) {
   $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
@@ -102,10 +103,10 @@ if (-not $SkipDesktop) {
   $scanCode = Invoke-PathScan $exes
   if ($scanCode) { throw 'exe 裡還有本機路徑，不能打包（上面列出位置）。' }
 
-  & $iscc /Q "/DAppVersion=$version" "/DReleaseDir=$outDir" "/DOutputDir=$dist" (Join-Path $root 'installer\meme.iss')
+  & $iscc /Q "/DAppVersion=$version" "/DReleaseDir=$outDir" "/DOutputDir=$buildOut" (Join-Path $root 'installer\meme.iss')
   if ($LASTEXITCODE) { throw "安裝程式編譯失敗（ISCC exit $LASTEXITCODE）" }
 
-  $setup = Join-Path $dist "梗圖庫-Setup-v$version.exe"
+  $setup = Join-Path $buildOut "梗圖庫-Setup-v$version.exe"
   $setupMB = (Get-Item -LiteralPath $setup).Length / 1MB
   $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
   "$hash  $(Split-Path -Leaf $setup)" | Set-Content -LiteralPath "$setup.sha256" -Encoding ASCII
@@ -161,7 +162,7 @@ if ($Apk) {
     Write-Warning '沒有 signing\signing.properties：這個 APK 是 debug 金鑰簽的，不能拿來發佈或升級。'
   }
 
-  $apkOut = Join-Path $dist "梗圖庫-v$apkVersion.apk"
+  $apkOut = Join-Path $buildOut "梗圖庫-v$apkVersion.apk"
   Copy-Item -LiteralPath $built -Destination $apkOut -Force
   Write-Host "APK：$apkOut（$([math]::Round((Get-Item -LiteralPath $apkOut).Length / 1MB, 2)) MB）"
 }

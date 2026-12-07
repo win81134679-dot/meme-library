@@ -5,7 +5,10 @@ r"""發一版：編安裝檔與 APK → 產 update.json 並用發佈金鑰簽 �
 
 --dry-run：編、產清單、簽、驗都照做，印出會執行的 gh 指令就停，不建 repo、不建 Release、不推任何東西。
   不能和 --bump 一起用（乾跑不改版本號；要先改就單獨跑 tools\bump_version.py）。
---skip-build：不重編，直接用 dist\ 裡這個版本的安裝檔與 APK。
+--skip-build：不重編，直接用 out\installer\ 裡這個版本的安裝檔與 APK。
+
+dist\ 只放正式版：上傳的檔先放 out\release-v<版本>\，gh release create 成功後才整個搬到 dist\v<版本>\。
+乾跑與失敗的發佈不會在 dist\ 留下任何東西。
 
 私鑰 signing\update-signing.pem 與 APK 金鑰 signing\meme-release.jks 都在主 repo 的 signing\（不進版本庫）；
 在 worktree 跑時從主 repo 找。發佈前核對：私鑰算出的公鑰要等於桌面 update.rs 與 Android Update.kt 裡編進去的那串。
@@ -114,9 +117,12 @@ def main() -> int:
             sys.exit(msg)
         print("警告：" + msg, flush=True)
 
-    dist = ROOT / "dist"
-    setup = dist / f"梗圖庫-Setup-v{version}.exe"
-    apk = dist / f"梗圖庫-v{version}.apk"
+    build = ROOT / "out" / "installer"
+    setup = build / f"梗圖庫-Setup-v{version}.exe"
+    apk = build / f"梗圖庫-v{version}.apk"
+    shipped = ROOT / "dist" / f"v{version}"
+    if shipped.exists() and not args.dry_run:
+        sys.exit(f"{shipped} 已經有了：v{version} 發佈過，要發新版請帶 --bump patch")
     if not args.skip_build:
         ps = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "tools" / "build-installer.ps1"), "-Apk"]
         if args.cargo_arg:
@@ -127,7 +133,7 @@ def main() -> int:
             sys.exit(f"沒有 {p}（先不帶 --skip-build 跑一次）")
 
     # GitHub 會把資產檔名裡的非 ASCII 字換掉，網址就對不上；上傳的副本一律用英文檔名
-    out = dist / f"release-v{version}"
+    out = ROOT / "out" / f"release-v{version}"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     names = {"windows": f"meme-library-setup-{version}.exe", "android": f"meme-library-{version}.apk"}
@@ -170,6 +176,9 @@ def main() -> int:
         print(subprocess.list2cmdline(gh))
         return 0
     run(gh)
+    shipped.parent.mkdir(exist_ok=True)
+    shutil.move(str(out), str(shipped))
+    print(f"正式版放在 {shipped}")
     print(f"已發佈 v{version}：https://github.com/{REPO}/releases/tag/v{version}")
     return 0
 
