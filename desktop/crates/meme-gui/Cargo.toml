@@ -1,0 +1,39 @@
+[package]
+name = "meme-gui"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "meme-gui"
+path = "src/main.rs"
+
+[dependencies]
+meme-core.workspace = true
+meme-server.workspace = true
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "default_fonts", "clipboard"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "webp", "jpeg", "gif", "bmp"] }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+qrcodegen = "1.8.0"
+rfd = "0.18.0"
+raw-window-handle = "0.6.2"
+tiny-skia.workspace = true
+dirs.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+clipboard-win = "5.5.0"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { workspace = true, features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_SystemServices"] }
+# `#[implement]`（OLE 拖放目標）展開的程式碼直接寫 `::windows_core`，要列成直接相依；版本跟 windows 同一個。
+windows-core = "0.101.0"
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+base64.workspace = true
+sha2.workspace = true
+egui_kittest = "0.37.0"

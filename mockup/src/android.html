@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>梗圖庫 Android</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.frame{padding:28px 28px 20px}
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.res3 .t{height:104px;border-radius:10px;position:relative;overflow:hidden;font-size:11px;padding:4px}
+.res3 .hit{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:400;border-radius:6px;padding:1px 4px;text-shadow:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res3 .hit mark{background:#FFD60A;color:#111;border-radius:2px;padding:0 1px}
+.bigimg{margin:0 12px;height:240px;border-radius:16px;font-size:26px;padding:12px;flex:none}
+.dsec{padding:12px 16px 0}
+.ocrbox{font-size:13px;color:var(--on-sv);background:var(--s-con);border-radius:12px;padding:8px 12px;line-height:1.5}
+.btnrow{display:flex;gap:8px;padding:14px 16px 0}
+.btnrow .btn{flex:1}
+.metarow{font-size:12px;color:var(--on-sv);padding:12px 16px 0;line-height:1.7}
+.ctxbar{background:var(--pc);color:var(--on-pc)}
+.alert{position:absolute;left:24px;right:24px;top:170px;background:var(--s-high);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.alert h2{font-size:22px;font-weight:400}
+.ime{position:absolute;left:0;right:0;bottom:0;height:236px;background:#E3E5EA;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 6px 22px;font-family:Roboto,"Segoe UI",sans-serif}
+.ime div{border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:21px;color:#1F1F1F}
+.ime div.fn{background:#CED1D8}
+.ime div.go{background:#3B6FD8;color:#fff}
+.ime svg.i{width:20px;height:20px}
+.etool{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#C4C6D0}
+.etool .rb{width:40px;height:40px}
+.lphint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:30px;border-radius:15px;background:rgba(255,255,255,.12);color:#C4C6D0;font-size:12px;display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.banner{margin:4px 14px 8px;border-radius:16px;background:var(--s-con);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px;flex:none}
+.banner svg.i{color:var(--on-sv)}
+.emptyp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 28px;text-align:center}
+.emptyp .ill{width:120px;height:120px;border-radius:50%;background:var(--sc);display:flex;align-items:center;justify-content:center;color:var(--on-sc)}
+.emptyp .ill svg.i{width:52px;height:52px;stroke-width:1.4}
+.steps{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.steps div{display:flex;gap:12px;align-items:center;font-size:14px}
+.steps b{width:26px;height:26px;border-radius:50%;background:var(--pc);color:var(--on-pc);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+/* 編輯器（IG 式） */
+.ph-ed{background:#0E0F13;color:#E2E2E9}
+.ph-ed .status{color:#E2E2E9}
+.etop{height:60px;display:flex;align-items:center;gap:8px;padding:0 12px;flex:none}
+.rb{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.rb svg.i{width:22px;height:22px}
+.rb.on{background:#fff;color:#111318}
+.rb.off{opacity:.35}
+.Aa{font-weight:900;font-size:17px}
+.estage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.eimg{position:relative;width:320px;height:200px;border-radius:6px;overflow:hidden}
+.lt{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:26px;line-height:1.1;
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000}
+.ebot{height:76px;display:flex;align-items:center;gap:8px;padding:0 12px;flex:none}
+.pb{height:48px;border-radius:24px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;white-space:nowrap}
+.pb svg.i{width:18px;height:18px}
+.pb.light{background:rgba(255,255,255,.12);color:#fff}
+.pb.primary{background:#3B6FD8;color:#fff}
+.pb.white{background:#fff;color:#111318;height:40px}
+.sidetools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:12px}
+.kb{height:236px;background:#1B1C21;padding:8px 4px 10px;display:flex;flex-direction:column;gap:7px;flex:none}
+.kb .sug{height:30px;display:flex;justify-content:space-around;align-items:center;font-size:14px;color:#C4C6D0}
+.kb .kr{display:flex;gap:5px;justify-content:center;flex:1}
+.kb .kr div{flex:1;max-width:30px;border-radius:6px;background:#3A3C43}
+.kb .kr div.w{max-width:none;flex:4}
+.kb .kr div.m{max-width:46px;flex:1.4;background:#2C2E34}
+.fpr{display:flex;gap:6px;padding:8px 10px;overflow:hidden;flex:none}
+.fp{height:32px;border-radius:16px;padding:0 13px;display:flex;align-items:center;font-size:13px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap;flex:none}
+.fp.on{background:#fff;color:#111318}
+.cr{display:flex;gap:12px;padding:4px 14px 10px;align-items:center;flex:none}
+.cd{width:26px;height:26px;border-radius:50%;border:2px solid #fff;flex:none}
+.cd.on{box-shadow:0 0 0 2px #0E0F13,0 0 0 4px #fff}
+.cd.eyedrop{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff}
+.cd.eyedrop svg.i{width:14px;height:14px}
+.vsl{position:absolute;left:12px;top:40px;width:20px;height:180px}
+.vsl::before{content:"";position:absolute;left:3px;top:0;bottom:0;width:14px;background:rgba(255,255,255,.35);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%)}
+.vsl i{position:absolute;left:-1px;top:60px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.dimm{position:absolute;inset:0;background:rgba(8,9,12,.62)}
+.typ{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:30px;
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000}
+.typ .cur{display:inline-block;width:2px;height:28px;background:#3B6FD8;vertical-align:-4px;margin-left:3px}
+.sbox{position:absolute;border:1.5px solid rgba(255,255,255,.9);border-radius:6px}
+.guideL{position:absolute;background:#3B6FD8}
+.trashz{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;color:#fff}
+.trashz.hot{width:66px;height:66px;background:#BA1A1A;border-color:#BA1A1A}
+.trashz svg.i{width:24px;height:24px}
+.cropbox{position:absolute;border:2px solid #fff}
+.cropbox .g{position:absolute;background:rgba(255,255,255,.5)}
+.cropbox .c{position:absolute;width:18px;height:18px;border:3px solid #fff}
+.cropbox .c.tl{left:-3px;top:-3px;border-right:none;border-bottom:none}.cropbox .c.tr{right:-3px;top:-3px;border-left:none;border-bottom:none}
+.cropbox .c.bl{left:-3px;bottom:-3px;border-right:none;border-top:none}.cropbox .c.br{right:-3px;bottom:-3px;border-left:none;border-top:none}
+.dialr{height:52px;display:flex;flex-direction:column;align-items:center;position:relative;flex:none;padding-top:4px}
+.dialr .tk{width:280px;height:20px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 1px,transparent 1px 9px);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.dialr .nd{position:absolute;top:0;left:50%;width:3px;height:28px;margin-left:-1px;background:#3B6FD8;border-radius:2px}
+.dialr span{font-size:12px;margin-top:4px}
+.rtr{display:flex;gap:6px;padding:6px 10px;overflow:hidden;flex:none}
+.rt{height:36px;border-radius:18px;padding:0 12px;display:flex;align-items:center;font-size:13px;background:rgba(255,255,255,.1);color:#fff;white-space:nowrap;flex:none}
+.rt.on{background:#fff;color:#111318;font-weight:700}
+.colg{display:grid;gap:5px;background:#fff;padding:5px;border-radius:6px;width:236px}
+.colg .cell{border-radius:3px;overflow:hidden;position:relative}
+.colg .cell.cur{outline:3px solid #3B6FD8;outline-offset:2px}
+.colg .cell.empty{background:#E9EBF1;border:2px dashed #A9ACB6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#44474F;font-size:12px}
+.lyr{display:flex;gap:8px;padding:8px 12px;overflow:hidden;flex:none}
+.ly{width:44px;height:44px;border-radius:9px;border:1.5px solid rgba(255,255,255,.25);padding:5px;display:grid;gap:2px;flex:none}
+.ly i{background:rgba(255,255,255,.45);border-radius:2px}
+.ly.on{border:2px solid #fff;background:rgba(255,255,255,.1)}.ly.on i{background:#fff}
+.pthumbs{display:flex;gap:6px;padding:4px 12px 12px;overflow:hidden;flex:none}
+.pthumbs .t{width:64px;height:64px;border-radius:8px;flex:none;font-size:9px;padding:3px;position:relative;overflow:hidden}
+.pthumbs .t .n{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#3B6FD8;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;text-shadow:none}
+.pthumbs .t.used{opacity:.4}
+.esheet{position:absolute;left:0;right:0;bottom:0;background:#1E2026;border-radius:28px 28px 0 0;padding:10px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.esheet .hd2{width:32px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);align-self:center}
+.erow{display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px;border-top:1px solid rgba(255,255,255,.08)}
+.erow .k{width:52px;color:#9A9DA6;font-size:13px;flex:none}
+.dtag{height:28px;border-radius:9px;border:1px solid rgba(255,255,255,.25);padding:0 9px;display:flex;align-items:center;font-size:12px;color:#E2E2E9}
+.dtag.add{color:#B1C5FF;border-style:dashed}
+.dsw{width:48px;height:28px;border-radius:14px;background:#B1C5FF;position:relative;flex:none;margin-left:auto}
+.dsw::after{content:"";position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#002C71}
+</style>
+</head>
+<body>
+<!--SPRITE-->
+
+<!-- A1 找與看 -->
+<div class="frame" data-name="Android-01-圖牆搜尋詳細">
+<div class="phones">
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:52</span><span>VPN · 5G · 82%</span></div>
+    <div class="asearch"><svg class="i"><use href="#search"/></svg>搜尋圖裡的字<div class="av"><svg class="i" style="width:18px;height:18px"><use href="#pc"/></svg></div></div>
+    <div class="achips"><div class="chip"><svg class="i"><use href="#star"/></svg>收藏</div><div class="chip on">#上班</div><div class="chip">#貓</div><div class="chip">#開會</div></div>
+    <div class="syncbar"><span class="dot"></span>已和「辦公室電腦」同步 · 486 張</div>
+    <div class="stag">
+      <div class="col">
+        <div class="t m g1" style="height:150px"><span>我先下班了</span><div class="face"><i></i></div><span>明天見</span></div>
+        <div class="t m g2" style="height:112px"><span>距離下班還有</span><div class="face flat"><i></i></div><span>七小時</span></div>
+        <div class="t m g8" style="height:160px"><span>下班？</span><div class="cat"><i></i><b></b></div><span></span><div class="badge-gif">GIF</div></div>
+      </div>
+      <div class="col">
+        <div class="t m g3" style="height:122px"><span>準時下班</span><div class="face"><i></i></div><span>是一種態度</span><div class="cloud"><svg class="i"><use href="#cloud"/></svg></div></div>
+        <div class="t m g5" style="height:118px"><span>老闆說下班前</span><div class="face sad"><i></i></div><span>再開個短會</span></div>
+        <div class="t m g6" style="height:170px"><span>下班後的我</span><div class="cat"><i></i><b></b></div><span>不接電話</span></div>
+      </div>
+    </div>
+    <div class="fab"><svg class="i"><use href="#plus"/></svg>收圖</div>
+    <div class="navbar">
+      <div class="on"><span class="pill"><svg class="i"><use href="#grid"/></svg></span>圖牆</div>
+      <div><span class="pill"><svg class="i"><use href="#clock"/></svg></span>最近</div>
+      <div><span class="pill"><svg class="i"><use href="#gear"/></svg></span>設定</div>
+    </div>
+  </div><div class="pcap">圖牆</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:52</span><span>VPN · 5G · 82%</span></div>
+    <div class="asearch" style="background:var(--s-high);margin-bottom:10px"><svg class="i"><use href="#back"/></svg><b>下班</b><span class="caret" style="margin-left:-10px"></span><svg class="i" style="margin-left:auto"><use href="#close"/></svg></div>
+    <div class="achips" style="padding-top:0"><div class="chip on">全部 23</div><div class="chip">收藏 6</div><div class="chip">GIF 4</div><div class="chip">#上班</div></div>
+    <div class="res3">
+      <div class="t m g5"><span>老闆說</span><div class="face sad" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">老闆說<mark>下班</mark>前</div></div>
+      <div class="t m g1"><span>我先</span><div class="face" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">我先<mark>下班</mark>了</div></div>
+      <div class="t m g8"><span>下班？</span><div class="cat" style="transform:scale(.5);margin:-10px 0"><i></i><b></b></div><span></span><div class="hit"><mark>下班</mark>？</div></div>
+      <div class="t m g3"><span>準時</span><div class="face" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">準時<mark>下班</mark></div></div>
+      <div class="t m g2"><span>距離</span><div class="face flat" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">距離<mark>下班</mark>還有</div></div>
+      <div class="t m g6"><span>下班後</span><div class="cat" style="transform:scale(.5);margin:-10px 0"><i></i><b></b></div><span></span><div class="hit"><mark>下班</mark>後的我</div></div>
+      <div class="t m g4"><span>五點</span><div class="face" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">#週末 · 備註<mark>下班</mark></div></div>
+      <div class="t m g9"><span>下班了沒</span><div class="face flat" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit"><mark>下班</mark>了沒</div></div>
+      <div class="t m g7"><span>週五</span><div class="face" style="width:30px;height:30px"><i style="border-width:2px"></i></div><span></span><div class="hit">週五<mark>下班</mark></div></div>
+    </div>
+    <div class="small muted" style="padding:12px 16px">最近搜過：開會 · 好喔 · 貓</div>
+  </div><div class="pcap">搜尋</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:53</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar"><div class="iconbtn"><svg class="i"><use href="#back"/></svg></div><div class="title"></div><div class="iconbtn" style="color:var(--primary)"><svg class="i" style="fill:var(--primary)"><use href="#star"/></svg></div><div class="iconbtn"><svg class="i"><use href="#more"/></svg></div></div>
+    <div class="bigimg m g5"><span>老闆說下班前</span><div class="face sad" style="width:90px;height:90px"><i style="border-width:4px"></i></div><span>再開個短會</span></div>
+    <div class="btnrow"><div class="btn filled"><svg class="i"><use href="#share"/></svg>分享</div><div class="btn tonal"><svg class="i"><use href="#edit"/></svg>編輯</div><div class="btn tonal" style="flex:0 0 48px;padding:0"><svg class="i"><use href="#copy"/></svg></div></div>
+    <div class="dsec"><div class="lbl">標籤</div><div class="tags"><div class="tag hit">上班</div><div class="tag">開會</div><div class="tag">老闆</div><div class="tag add"><svg class="i"><use href="#plus"/></svg>加標籤</div></div></div>
+    <div class="dsec"><div class="lbl">圖裡的字</div><div class="ocrbox">老闆說下班前 再開個短會</div></div>
+    <div class="dsec"><div class="lbl">備註</div><div class="field" style="padding:8px 12px">週五傍晚專用</div></div>
+    <div class="metarow">PNG · 640 × 400 · 182 KB · 已存在手機<br>用過 12 次 · 從 Chrome 複製</div>
+  </div><div class="pcap">詳細</div></div>
+</div>
+<div class="caption"><b>Android：圖牆、搜尋、詳細</b>：圖牆兩欄錯落；雲朵角標表示原圖還在電腦上，點開才下載。右下「收圖」從相簿或檔案挑圖收進庫。搜尋列右邊的電腦圖示是連線狀態（藍底＝連著電腦），點了直接到同步設定。搜尋時每張圖下方顯示命中的那段字並標黃。詳細頁的主要動作是「分享」（開系統分享表，LINE、FB、IG、Threads 都在裡面），其次是「編輯」與「複製」。左右滑換上一張、下一張。</div>
+</div>
+
+<!-- A2 收與管 -->
+<div class="frame" data-name="Android-02-分享進來多選最近">
+<div class="phones">
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:53</span><span>VPN · 5G · 82%</span></div>
+    <div style="flex:1;background:#eef0f3;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#333">
+      <div style="background:#fff;border-radius:14px;padding:8px 12px;max-width:75%">這張你看過嗎哈哈</div>
+      <div class="m g7" style="width:180px;height:140px;border-radius:14px"><span>週五下班</span><div class="face"><i></i></div><span>的腳步聲</span></div>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="row gap12">
+        <div class="m g7" style="width:76px;height:76px;border-radius:12px;font-size:10px;padding:3px;flex:none"><span>週五下班</span><div class="face" style="width:28px;height:28px"><i style="border-width:2px"></i></div><span>腳步聲</span></div>
+        <div><div style="font-size:18px;font-weight:700" class="row gap6"><span class="done" style="position:static;width:22px;height:22px;box-shadow:none"><svg class="i"><use href="#check"/></svg></span>已收進梗圖庫</div><div class="label muted" style="margin-top:4px">已認出圖裡的字「週五下班 的腳步聲」</div></div>
+      </div>
+      <div><div class="lbl">加個標籤（可略過）</div><div class="tags"><div class="tag hit">上班</div><div class="tag">週末</div><div class="tag">開心</div><div class="tag add"><svg class="i"><use href="#plus"/></svg>加標籤</div></div></div>
+      <div class="row gap8" style="justify-content:flex-end"><div class="btn text">編輯</div><div class="btn filled noicon">完成</div></div>
+    </div>
+  </div><div class="pcap">從其他 App 分享進來</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:54</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar ctxbar"><div class="iconbtn" style="color:inherit"><svg class="i"><use href="#close"/></svg></div><div class="title">已選 3</div><div class="iconbtn" style="color:inherit"><svg class="i"><use href="#tag"/></svg></div><div class="iconbtn" style="color:inherit"><svg class="i"><use href="#share"/></svg></div><div class="iconbtn" style="color:inherit"><svg class="i"><use href="#more"/></svg></div></div>
+    <div style="height:10px"></div>
+    <div class="stag">
+      <div class="col">
+        <div class="t m g1 picked" style="height:150px"><span>我先下班了</span><div class="face"><i></i></div><span>明天見</span><div class="pick on"><svg class="i"><use href="#check"/></svg></div></div>
+        <div class="t m g2" style="height:112px"><span>距離下班還有</span><div class="face flat"><i></i></div><span>七小時</span><div class="pick"></div></div>
+        <div class="t m g8 picked" style="height:160px"><span>下班？</span><div class="cat"><i></i><b></b></div><span></span><div class="pick on"><svg class="i"><use href="#check"/></svg></div></div>
+      </div>
+      <div class="col">
+        <div class="t m g3" style="height:122px"><span>準時下班</span><div class="face"><i></i></div><span>是一種態度</span><div class="pick"></div></div>
+        <div class="t m g5 picked" style="height:118px"><span>老闆說下班前</span><div class="face sad"><i></i></div><span>再開個短會</span><div class="pick on"><svg class="i"><use href="#check"/></svg></div></div>
+        <div class="t m g6" style="height:170px"><span>下班後的我</span><div class="cat"><i></i><b></b></div><span>不接電話</span><div class="pick"></div></div>
+      </div>
+    </div>
+    <div class="menu screen" style="position:absolute;right:8px;top:88px;width:200px">
+      <div class="mi"><svg class="i"><use href="#collage"/></svg>拼成一張</div>
+      <div class="mi"><svg class="i"><use href="#star"/></svg>加到收藏</div>
+      <div class="mi"><svg class="i"><use href="#import"/></svg>存到手機相簿</div>
+      <div class="mi" style="color:var(--error)"><svg class="i"><use href="#trash"/></svg>刪除</div>
+    </div>
+    <div class="navbar">
+      <div class="on"><span class="pill"><svg class="i"><use href="#grid"/></svg></span>圖牆</div>
+      <div><span class="pill"><svg class="i"><use href="#clock"/></svg></span>最近</div>
+      <div><span class="pill"><svg class="i"><use href="#gear"/></svg></span>設定</div>
+    </div>
+  </div><div class="pcap">長按進入多選</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:55</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar"><div class="title" style="padding-left:12px">最近</div></div>
+    <div class="achips" style="padding-top:0"><div class="chip on">最近用過</div><div class="chip">最近加入</div><div class="chip">回收區 6</div></div>
+    <div class="listhead">今天</div>
+    <div class="listitem"><div class="m g9" style="width:56px;height:56px;border-radius:10px;font-size:8px;padding:2px;flex:none"><span>好喔</span><div class="face flat" style="width:22px;height:22px"><i style="border-width:1.5px"></i></div><span></span></div><div class="grow"><div>好喔（並沒有）</div><div class="sub">17:52 · 分享到 LINE</div></div><svg class="i" style="color:var(--on-sv)"><use href="#share"/></svg></div>
+    <div class="listitem"><div class="m g5" style="width:56px;height:56px;border-radius:10px;font-size:8px;padding:2px;flex:none"><span>老闆說</span><div class="face sad" style="width:22px;height:22px"><i style="border-width:1.5px"></i></div><span></span></div><div class="grow"><div>老闆說下班前</div><div class="sub">15:10 · 在電腦上複製</div></div><svg class="i" style="color:var(--on-sv)"><use href="#share"/></svg></div>
+    <div class="listhead">昨天</div>
+    <div class="listitem"><div class="m g3" style="width:56px;height:56px;border-radius:10px;font-size:8px;padding:2px;flex:none"><span>收到</span><div class="face" style="width:22px;height:22px"><i style="border-width:1.5px"></i></div><span></span></div><div class="grow"><div>收到 馬上下班</div><div class="sub">21:03 · 分享到 Threads</div></div><svg class="i" style="color:var(--on-sv)"><use href="#share"/></svg></div>
+    <div class="listitem"><div class="m g6" style="width:56px;height:56px;border-radius:10px;font-size:8px;padding:2px;flex:none"><span>下班後</span><div class="face" style="width:22px;height:22px"><i style="border-width:1.5px"></i></div><span></span></div><div class="grow"><div>下班後的我 不接電話</div><div class="sub">18:40 · 分享到 IG</div></div><svg class="i" style="color:var(--on-sv)"><use href="#share"/></svg></div>
+    <div class="grow"></div>
+    <div class="navbar">
+      <div><span class="pill"><svg class="i"><use href="#grid"/></svg></span>圖牆</div>
+      <div class="on"><span class="pill"><svg class="i"><use href="#clock"/></svg></span>最近</div>
+      <div><span class="pill"><svg class="i"><use href="#gear"/></svg></span>設定</div>
+    </div>
+  </div><div class="pcap">最近用過</div></div>
+</div>
+<div class="caption"><b>Android：分享進來、多選、最近</b>：在任何 App 把圖分享給「梗圖庫」，底部跳出小卡：已收進、認出的字、順手加標籤，不會自動收起：按「完成」或點旁邊空白處才關，要加標籤不用趕。長按圖進入多選，上方換成藍色動作列，更多選單裡有「拼成一張」。「最近」頁照時間列出用過的圖與當時分享到哪裡，右邊一鍵再分享一次（電腦上用過的也在這裡）。</div>
+</div>
+
+<!-- A3 設定、配對、特殊狀態 -->
+<div class="frame" data-name="Android-03-設定配對與離線">
+<div class="phones">
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:56</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar"><div class="title" style="padding-left:12px">設定</div></div>
+    <div class="banner" style="background:var(--pc);color:var(--on-pc)"><svg class="i" style="color:inherit"><use href="#pc"/></svg><div class="grow"><div class="strong">辦公室電腦</div><div class="small">192.168.1.20 · 2 分鐘前同步</div></div><div class="btn sm" style="background:var(--surface);color:var(--primary-text)">立即同步</div></div>
+    <div class="listhead">手機上的圖</div>
+    <div class="listitem"><div class="radio on"></div><div class="grow"><div>縮圖全部、原圖用到才下載</div><div class="sub">目前 86 MB</div></div></div>
+    <div class="listitem"><div class="radio"></div><div class="grow"><div>全部下載到手機</div><div class="sub">約 1.2 GB，離線也能分享每一張</div></div></div>
+    <div class="listhead">其他</div>
+    <div class="listitem"><div class="grow"><div>在手機上辨識圖裡的字</div><div class="sub">離線辨識，電腦同步後會用電腦的結果</div></div><div class="switch"></div></div>
+    <div class="listitem"><div class="grow"><div>配對其他電腦</div></div><svg class="i" style="color:var(--on-sv)"><use href="#chevr"/></svg></div>
+    <div class="listitem"><div class="grow"><div>主題</div><div class="sub">跟隨系統</div></div><svg class="i" style="color:var(--on-sv)"><use href="#chevr"/></svg></div>
+    <div class="grow"></div>
+    <div class="navbar">
+      <div><span class="pill"><svg class="i"><use href="#grid"/></svg></span>圖牆</div>
+      <div><span class="pill"><svg class="i"><use href="#clock"/></svg></span>最近</div>
+      <div class="on"><span class="pill"><svg class="i"><use href="#gear"/></svg></span>設定</div>
+    </div>
+  </div><div class="pcap">設定</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>17:57</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar"><div class="iconbtn"><svg class="i"><use href="#back"/></svg></div><div class="title">連到電腦</div></div>
+    <div style="padding:8px 24px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center">
+      <div class="body muted">在電腦的梗圖庫打開「設定 › 手機同步」，輸入電腦畫面上的 6 碼號碼</div>
+      <div class="pin"><div>4</div><div>8</div><div>2</div><div>9</div><div class="cur"></div><div></div></div>
+      <div class="row gap6 label" style="color:var(--success)"><span class="dot"></span>找到電腦 192.168.1.20</div>
+      <div class="small muted">找不到？確認手機的 VPN 已連上，或<span style="color:var(--primary-text)">手動輸入電腦位址</span></div>
+    </div>
+    <div class="ime"><div>1</div><div>2</div><div>3</div><div class="fn">−</div><div>4</div><div>5</div><div>6</div><div class="fn">␣</div><div>7</div><div>8</div><div>9</div><div class="fn"><svg class="i"><use href="#back"/></svg></div><div class="fn">,</div><div>0</div><div>.</div><div class="go"><svg class="i"><use href="#check"/></svg></div></div>
+  </div><div class="pcap">配對電腦</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>21:30</span><span>5G · 64%</span></div>
+    <div class="asearch"><svg class="i"><use href="#search"/></svg>搜尋圖裡的字<div class="av" style="background:var(--s-highest);color:var(--on-sv)"><svg class="i" style="width:18px;height:18px"><use href="#pc"/></svg></div></div>
+    <div class="banner"><svg class="i"><use href="#cloud"/></svg><div class="grow">連不到電腦（VPN 沒開？）。已存在手機的 312 張照常能搜、能分享。</div></div>
+    <div class="stag">
+      <div class="col">
+        <div class="t m g1" style="height:150px"><span>我先下班了</span><div class="face"><i></i></div><span>明天見</span></div>
+        <div class="t m g2" style="height:112px;opacity:.45"><span>距離下班還有</span><div class="face flat"><i></i></div><span>七小時</span><div class="cloud"><svg class="i"><use href="#cloud"/></svg></div></div>
+        <div class="t m g8" style="height:160px"><span>下班？</span><div class="cat"><i></i><b></b></div><span></span></div>
+      </div>
+      <div class="col">
+        <div class="t m g3" style="height:122px;opacity:.45"><span>準時下班</span><div class="face"><i></i></div><span>是一種態度</span><div class="cloud"><svg class="i"><use href="#cloud"/></svg></div></div>
+        <div class="t m g5" style="height:118px"><span>老闆說下班前</span><div class="face sad"><i></i></div><span>再開個短會</span></div>
+        <div class="t m g6" style="height:170px"><span>下班後的我</span><div class="cat"><i></i><b></b></div><span>不接電話</span></div>
+      </div>
+    </div>
+    <div class="snack" style="bottom:96px">這張還在電腦上，連上後會自動下載<span>知道了</span></div>
+    <div class="navbar">
+      <div class="on"><span class="pill"><svg class="i"><use href="#grid"/></svg></span>圖牆</div>
+      <div><span class="pill"><svg class="i"><use href="#clock"/></svg></span>最近</div>
+      <div><span class="pill"><svg class="i"><use href="#gear"/></svg></span>設定</div>
+    </div>
+  </div><div class="pcap">離線（連不到電腦）</div></div>
+</div>
+<div class="caption"><b>Android：設定、配對、離線</b>：設定頂端是連線狀態卡與「立即同步」。手機存多少由使用者選。配對時手機自己在 VPN 網段找電腦，輸入 6 碼就連上。連不到電腦時，已下載的圖照常搜與分享，只有雲朵角標的那幾張變淡，點了會說明原因，連上後自動補下載。</div>
+</div>
+
+<!-- A4 編輯器：打開、打字、移動 -->
+<div class="frame" data-name="Android-04-編輯器加字">
+<div class="phones">
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>17:58</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop" style="height:52px"><div class="rb"><svg class="i"><use href="#close"/></svg></div><div class="grow"></div><div class="rb off" style="width:40px;height:40px"><svg class="i"><use href="#undo"/></svg></div><div class="rb off" style="width:40px;height:40px"><svg class="i"><use href="#redo"/></svg></div></div>
+    <div class="row" style="justify-content:space-around;padding:4px 8px 0;flex:none"><div class="etool"><div class="rb"><span class="Aa" style="font-size:15px">Aa</span></div>加字</div><div class="etool"><div class="rb"><svg class="i"><use href="#crop"/></svg></div>裁切</div><div class="etool"><div class="rb"><svg class="i"><use href="#collage"/></svg></div>拼圖</div><div class="etool"><div class="rb"><svg class="i"><use href="#wand"/></svg></div>去掉原字</div></div>
+    <div class="estage"><div class="lphint">長按圖可以看原圖</div>
+      <div class="eimg m g5 solo"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div><div class="lt" style="bottom:12px">再開個短會</div></div>
+    </div>
+    <div class="ebot"><div class="pb light" style="flex:1"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pb primary" style="flex:1.4">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div><div class="pcap">打開編輯</div></div>
+
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>17:58</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"><div class="rb on" style="width:40px;height:40px"><span style="font-weight:900;font-size:16px;-webkit-text-stroke:1.2px #111318;color:#fff">A</span></div><div class="rb" style="width:40px;height:40px"><svg class="i"><use href="#alignc"/></svg></div><div class="cd" style="background:conic-gradient(#FF453A,#FFD60A,#32D74B,#3B6FD8,#BF5AF2,#FF453A);width:30px;height:30px;margin-left:4px"></div><div class="grow"></div><div class="pb white">完成</div></div>
+    <div class="estage">
+      <div class="eimg m g5 solo"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="bottom:12px">再開個短會</div><div class="dimm"></div><div class="typ" style="top:10px">老闆說下班<span class="cur"></span></div></div>
+      <div class="vsl"><i></i></div>
+    </div>
+    <div class="fpr"><div class="fp on" style="font-weight:900">粗體描邊</div><div class="fp">正黑</div><div class="fp" style="font-family:PMingLiU,serif">明體</div><div class="fp" style="font-family:DFKai-SB,serif">楷書</div><div class="fp">圓體</div></div>
+    <div class="cr"><div class="cd on" style="background:#fff"></div><div class="cd" style="background:#111"></div><div class="cd" style="background:#FFD60A"></div><div class="cd" style="background:#FF453A"></div><div class="cd" style="background:#32D74B"></div><div class="cd" style="background:#3B6FD8"></div><div class="cd" style="background:#FF6FB5"></div><div class="cd eyedrop"><svg class="i"><use href="#drop"/></svg></div></div>
+    <div class="kb"><div class="sug"><span>前</span><span>前面</span><span>前的</span></div><div class="kr"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="kr"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="kr"><div class="m"></div><div></div><div></div><div></div><div></div><div></div><div></div><div class="m"></div></div><div class="kr"><div class="m"></div><div class="m"></div><div class="w"></div><div class="m"></div></div></div>
+  </div><div class="pcap">加字（打字中）</div></div>
+
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>17:59</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"><div class="rb"><svg class="i"><use href="#close"/></svg></div><div class="grow"></div><div class="rb"><svg class="i"><use href="#undo"/></svg></div></div>
+    <div class="estage">
+      <div class="eimg m g5 solo"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div>
+      </div>
+      <div class="guideL" style="left:169px;top:0;bottom:0;width:2px;opacity:.9"></div>
+      <div class="lt" style="top:auto;bottom:86px;font-size:16px;opacity:.85;transform:rotate(-6deg)">再開個短會</div>
+      <div class="trashz hot"><svg class="i"><use href="#trash"/></svg></div>
+    </div>
+    <div class="ebot" style="justify-content:center;color:#C4C6D0;font-size:13px">放開就刪除這段字</div>
+  </div><div class="pcap">拖到垃圾桶刪除</div></div>
+</div>
+<div class="caption"><b>Android 編輯器（加字）</b>：跟 IG 一樣：圖在中間，工具是上方一排圓鈕（加字、裁切、拼圖、去掉原本的字）。點「Aa」或點圖就打字，鍵盤上方是字型一排、顏色一排，左邊直向滑桿調大小，上方的「A」切換描邊／底框／純字。兩指捏合縮放旋轉，拖到底部垃圾桶刪除（變紅時放開）。手機返回鍵照系統規則：在打字、裁切這類子模式裡是離開子模式；在編輯器主畫面是關閉，有沒存的修改就先問「捨棄修改？」。復原與重做只用上方兩顆鈕。</div>
+</div>
+
+<!-- A5 編輯器：裁切、拼圖、另存 -->
+<div class="frame" data-name="Android-05-編輯器裁切拼圖另存">
+<div class="phones">
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>18:00</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"><div class="pb light" style="height:40px">取消</div><div class="grow"></div><div class="rb" style="width:40px;height:40px"><svg class="i"><use href="#rotl"/></svg></div><div class="rb" style="width:40px;height:40px"><svg class="i"><use href="#fliph"/></svg></div><div class="rb" style="width:40px;height:40px"><svg class="i"><use href="#flipv"/></svg></div><div class="pb white">完成</div></div>
+    <div class="estage">
+      <div style="position:relative">
+        <div class="eimg m g5 solo" style="filter:brightness(.5)"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div><div class="lt" style="bottom:12px">再開個短會</div></div>
+        <div style="position:absolute;left:60px;top:0;width:200px;height:200px;overflow:hidden"><div class="eimg m g5 solo" style="margin-left:-60px"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div><div class="lt" style="bottom:12px">再開個短會</div></div></div>
+        <div class="cropbox" style="left:60px;top:0;width:200px;height:200px"><div class="g" style="left:33%;top:0;bottom:0;width:1px"></div><div class="g" style="left:66%;top:0;bottom:0;width:1px"></div><div class="g" style="top:33%;left:0;right:0;height:1px"></div><div class="g" style="top:66%;left:0;right:0;height:1px"></div><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div></div>
+      </div>
+    </div>
+    <div class="dialr"><div class="tk"></div><div class="nd"></div><span>0°</span></div>
+    <div class="rtr"><div class="rt">原圖</div><div class="rt">自由</div><div class="rt on">1:1</div><div class="rt">4:5</div><div class="rt">9:16</div><div class="rt">16:9</div></div>
+    <div class="row" style="justify-content:center;flex:none"><div class="pb light" style="height:34px;font-size:13px;font-weight:400">重設</div></div>
+    <div style="height:14px"></div>
+  </div><div class="pcap">裁切與旋轉</div></div>
+
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>18:01</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"><div class="rb"><svg class="i"><use href="#close"/></svg></div><div class="grow"></div><div class="rb" style="width:40px;height:40px"><svg class="i"><use href="#undo"/></svg></div><div class="rb off" style="width:40px;height:40px"><svg class="i"><use href="#redo"/></svg></div><div class="rb"><span class="Aa">Aa</span></div></div>
+    <div class="estage">
+      <div class="colg" style="grid-template-rows:104px 104px 104px">
+        <div class="cell m g5" style="font-size:12px;padding:4px"><span>老闆說下班前</span><div class="face sad" style="width:34px;height:34px"><i style="border-width:2px"></i></div><span>再開個短會</span></div>
+        <div class="cell m g1 cur" style="font-size:12px;padding:4px"><span>我：</span><div class="face flat" style="width:34px;height:34px"><i style="border-width:2px"></i></div><span>好喔</span></div>
+        <div class="cell empty"><div class="rb" style="width:32px;height:32px;background:#3B6FD8"><svg class="i" style="width:16px;height:16px"><use href="#plus"/></svg></div>從下面挑一張</div>
+      </div>
+    </div>
+    <div class="lyr"><div class="ly" style="grid-template-rows:1fr 1fr"><i></i><i></i></div><div class="ly" style="grid-template-columns:1fr 1fr"><i></i><i></i></div><div class="ly on" style="grid-template-rows:1fr 1fr 1fr"><i></i><i></i><i></i></div><div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i></i></div><div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i style="grid-row:span 2"></i><i></i><i></i></div><div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i style="grid-column:span 2"></i><i></i><i></i></div><div class="rb" style="width:44px;height:44px"><svg class="i"><use href="#size"/></svg></div><div class="rb" style="width:44px;height:44px"><div style="width:18px;height:18px;border-radius:50%;background:#fff"></div></div></div>
+    <div class="pthumbs">
+      <div class="t m g5 used sz-s"><span>老闆說</span><div class="face sad"><i></i></div><span></span><div class="n">1</div></div>
+      <div class="t m g1 used sz-s"><span>我：</span><div class="face flat"><i></i></div><span></span><div class="n">2</div></div>
+      <div class="t m g9 sz-s"><span>好喔</span><div class="face flat"><i></i></div><span></span></div>
+      <div class="t m g3 sz-s"><span>收到</span><div class="face"><i></i></div><span></span></div>
+      <div class="t m g6 sz-s"><span>不接</span><div class="face"><i></i></div><span></span></div>
+    </div>
+    <div class="ebot" style="height:64px"><div class="pb light" style="flex:1"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pb primary" style="flex:1.4">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div><div class="pcap">拼圖</div></div>
+
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>18:02</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"></div>
+    <div class="estage" style="align-items:flex-start;padding-top:20px">
+      <div class="eimg m g5 solo" style="filter:brightness(.45)"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div><div class="lt" style="bottom:12px;color:#FFD60A">我已經下班了</div></div>
+    </div>
+    <div class="esheet">
+      <div class="hd2"></div>
+      <div style="font-size:20px;font-weight:700;color:#fff">另存成新的一張</div>
+      <div class="small" style="color:#9A9DA6;margin-top:-6px">原圖不會被改</div>
+      <div class="erow"><span class="k">標籤</span><div class="row gap6"><div class="dtag">上班</div><div class="dtag">開會</div><div class="dtag add">＋ 加標籤</div></div></div>
+      <div class="erow"><span class="k">格式</span><span>自動（PNG）· 約 196 KB</span></div>
+      <div class="erow"><span class="k">存好後</span><span>直接開分享</span><div class="dsw"></div></div>
+      <div class="row gap8" style="margin-top:4px"><div class="pb light" style="flex:1;height:44px">繼續改</div><div class="pb primary" style="flex:1.6;height:44px"><svg class="i"><use href="#share"/></svg>另存並分享</div></div>
+    </div>
+  </div><div class="pcap">另存新圖</div></div>
+</div>
+<div class="caption"><b>Android 編輯器（裁切、拼圖、另存）</b>：裁切與電腦版相同：拖角、刻度盤微調角度、比例一排（IG 常用的 1:1、4:5、9:16 都在）。拼圖：版型一排的最後兩顆是間距與底色，下排從梗圖庫點圖放進選中的格子，長按格子拖動互換；「複製」「另存新圖」跟其他編輯畫面一樣固定在最下面。另存時手機版預設「存好後直接開分享」，一鍵送到 LINE、FB、IG、Threads。</div>
+</div>
+
+<!-- A6 捨棄、重複、配對錯誤 -->
+<div class="frame" data-name="Android-06-捨棄重複與配對錯誤">
+<div class="phones">
+  <div class="pcol"><div class="phone ph-ed">
+    <div class="status"><span>18:03</span><span>VPN · 5G · 82%</span></div>
+    <div class="etop"></div>
+    <div class="estage"><div class="eimg m g5 solo" style="filter:brightness(.35)"><div class="face sad" style="width:70px;height:70px"><i style="border-width:3px"></i></div><div class="lt" style="top:12px">老闆說下班前</div><div class="lt" style="bottom:12px;color:#FFD60A">我已經下班了</div></div></div>
+    <div style="position:absolute;left:20px;right:20px;top:220px;background:#282A2F;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)">
+      <div style="font-size:21px;color:#fff">捨棄這次的修改？</div>
+      <div style="font-size:14px;color:#C4C6D0;line-height:1.6">加了 1 段字，還沒另存。原圖不會被改。</div>
+      <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><div class="pb" style="height:40px;color:#FFB4AB;padding:0 12px;font-weight:400">捨棄</div><div class="pb" style="height:40px;color:#B1C5FF;padding:0 12px;font-weight:400">繼續改</div><div class="pb primary" style="height:40px;padding:0 16px">另存新圖</div></div>
+    </div>
+  </div><div class="pcap">返回時有沒存的修改</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>18:04</span><span>VPN · 5G · 82%</span></div>
+    <div style="flex:1;background:#eef0f3;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#333">
+      <div style="background:#fff;border-radius:14px;padding:8px 12px;max-width:75%">哈哈又是這張</div>
+      <div class="m g5" style="width:190px;height:120px;border-radius:14px;font-size:14px"><span>老闆說下班前</span><div class="face sad" style="width:40px;height:40px"><i style="border-width:2px"></i></div><span>再開個短會</span></div>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div style="font-size:18px;font-weight:700">這張已經在梗圖庫裡</div>
+      <div class="row gap12">
+        <div class="m g5" style="width:120px;height:76px;border-radius:10px;font-size:10px;padding:3px;flex:none"><span>老闆說下班前</span><div class="face sad" style="width:26px;height:26px"><i style="border-width:2px"></i></div><span>再開個短會</span></div>
+        <div class="label muted" style="line-height:1.6">11 月 28 日收的，用過 12 次<br>標籤：上班、開會、老闆</div>
+      </div>
+      <div class="label muted">一模一樣的檔案不會再存一份。</div>
+      <div class="row gap8" style="justify-content:flex-end"><div class="btn text">看那張</div><div class="btn filled noicon">好</div></div>
+    </div>
+  </div><div class="pcap">分享進來的圖已經有了</div></div>
+
+  <div class="pcol"><div class="phone screen">
+    <div class="status"><span>18:05</span><span>VPN · 5G · 82%</span></div>
+    <div class="appbar"><div class="iconbtn"><svg class="i"><use href="#back"/></svg></div><div class="title">連到電腦</div></div>
+    <div style="padding:8px 24px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center">
+      <div class="body muted">輸入電腦畫面上的 6 碼號碼</div>
+      <div class="pin"><div style="border:2px solid var(--error)">4</div><div style="border:2px solid var(--error)">8</div><div style="border:2px solid var(--error)">2</div><div style="border:2px solid var(--error)">9</div><div style="border:2px solid var(--error)">1</div><div style="border:2px solid var(--error)">7</div></div>
+      <div class="errrow" style="text-align:left;border-radius:16px;background:var(--ec);color:var(--on-ec);padding:10px 12px;display:flex;gap:10px;font-size:13px;line-height:1.5"><svg class="i" style="flex:none"><use href="#alert"/></svg><div>號碼不對或已經過期（號碼 5 分鐘有效）。請在電腦上按「換一組」，再輸入新的。</div></div>
+      <div class="btn tonal">清除重打</div>
+    </div>
+    <div class="ime"><div>1</div><div>2</div><div>3</div><div class="fn">−</div><div>4</div><div>5</div><div>6</div><div class="fn">␣</div><div>7</div><div>8</div><div>9</div><div class="fn"><svg class="i"><use href="#back"/></svg></div><div class="fn">,</div><div>0</div><div>.</div><div class="go"><svg class="i"><use href="#check"/></svg></div></div>
+  </div><div class="pcap">配對碼錯或過期</div></div>
+</div>
+<div class="caption"><b>Android：捨棄修改、重複的圖、配對錯誤</b>：在編輯器主畫面按返回，有沒存的修改就問一次（捨棄／繼續改／另存新圖）。分享進來的圖跟庫裡一模一樣時不再存一份，告訴你它在哪；只是很像的照電腦版的相似圖流程處理。配對碼打錯或過期時六格變紅，說明原因與下一步；鍵盤是系統的數字鍵盤。</div>
+</div>
+</body>
+</html>

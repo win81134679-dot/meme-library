@@ -1,0 +1,67 @@
+{
+ "name": "duplicate_add_meme_same_id",
+ "description": "同一個 id 出現兩份 AddMeme：留 stamp 小的那份（lamport 2 的電腦那份）。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "只有區網位址，沒開雲端",
+  "now_ms": 1765000000000,
+  "encoded": "memelib:1:eyJ2IjoxLCJwY19uYW1lIjoi5oiR55qE6Zu76IWmIiwiYWRkcnMiOlsiMTkyLjE2OC4yNS40OjQ1NzkwIl0sInBhaXJfdG9rZW4iOiJrM0pkOC1Rd194OVpwMkxtTjR2Qjd0WWgiLCJleHBpcmVzX2F0IjoxNzY1MDAwMzAwMDAwLCJjbG91ZCI6bnVsbH0",
+  "expect": "ok",
+  "payload": {
+    "v": 1,
+    "pc_name": "我的電腦",
+    "addrs": [
+      "192.168.25.4:45790"
+    ],
+    "pair_token": "k3Jd8-Qw_x9Zp2LmN4vB7tYh",
+    "expires_at": 1765000300000,
+    "cloud": null
+  }
+}

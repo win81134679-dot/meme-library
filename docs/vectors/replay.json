@@ -1,0 +1,129 @@
+{
+ "name": "replay",
+ "description": "同一筆 (device, seq) 再來就是 duplicate，內容不同也一樣；Used 不會重複計算。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "used",
+    "id": "01KC0000000000000000000007",
+    "at": 1765000002000
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "加班"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "used",
+    "id": "01KC0000000000000000000007",
+    "at": 1765000002000
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "加班"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 9,
+   "at": 1765000009000,
+   "op": {
+    "type": "tag_remove",
+    "id": "01KC0000000000000000000007",
+    "tag": "加班"
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "duplicate",
+   "duplicate",
+   "duplicate",
+   "duplicate"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [
+     "加班"
+    ],
+    "favorite": false,
+    "use_count": 1,
+    "last_used_at": 1765000002000,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}

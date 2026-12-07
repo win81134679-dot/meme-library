@@ -1,0 +1,6 @@
+{
+  "description": "別的 QR 內容",
+  "now_ms": 1765000000000,
+  "encoded": "https://example.com/",
+  "expect": "not_a_pairing_code"
+}

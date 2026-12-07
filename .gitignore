@@ -1,0 +1,13 @@
+desktop/target/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+signing/
+dist/
+*.part
+/out/
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+__pycache__/
+/梗圖/

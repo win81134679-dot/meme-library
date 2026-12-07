@@ -1,0 +1,16 @@
+[package]
+name = "meme-server"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+meme-core.workspace = true
+axum.workspace = true
+tokio.workspace = true
+ureq.workspace = true
+if-addrs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

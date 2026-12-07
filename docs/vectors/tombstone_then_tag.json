@@ -1,0 +1,82 @@
+{
+ "name": "tombstone_then_tag",
+ "description": "刪除之後才到的標籤與備註照存，圖在回收區（deleted_at 是 Delete 那筆的 at）。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "delete",
+    "id": "01KC0000000000000000000007"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "墳碑後"
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 4,
+   "at": 1765000004000,
+   "op": {
+    "type": "set_note",
+    "id": "01KC0000000000000000000007",
+    "note": "刪掉後寫的"
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "刪掉後寫的",
+    "tags": [
+     "墳碑後"
+    ],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": 1765000002000
+   }
+  ],
+  "pending": []
+ }
+}

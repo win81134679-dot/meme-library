@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>梗圖庫 編輯器</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.ed{width:1180px;height:740px;border-radius:10px;display:flex;flex-direction:column;background:#0E0F13;color:#E2E2E9;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.ed .titlebar{background:#16181D;color:#9A9DA6}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.rbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.rbtn svg.i{width:22px;height:22px}
+.rbtn.on{background:#fff;color:#111318}
+.rbtn.sm{width:36px;height:36px}.rbtn.sm svg.i{width:18px;height:18px}
+.rbtn.off{opacity:.35}
+.topl{position:absolute;left:20px;top:18px;display:flex;gap:10px;align-items:center}
+.topc{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+.topr{position:absolute;right:20px;top:18px;display:flex;gap:10px;align-items:center}
+.tools{position:absolute;right:24px;top:96px;display:flex;flex-direction:column;gap:14px}
+.tool{display:flex;align-items:center;gap:12px;flex-direction:row-reverse;font-size:14px;color:#E2E2E9}
+.tool>span{background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px}
+.Aa{font-weight:900;font-size:17px;letter-spacing:-.5px}
+.botl{position:absolute;left:20px;bottom:18px;display:flex;gap:10px;align-items:center}
+.botr{position:absolute;right:20px;bottom:18px;display:flex;gap:10px;align-items:center}
+.pillbtn{height:44px;border-radius:22px;padding:0 20px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;white-space:nowrap}
+.pillbtn svg.i{width:18px;height:18px}
+.pillbtn.light{background:rgba(255,255,255,.12);color:#fff}
+.pillbtn.primary{background:#3B6FD8;color:#fff}
+.pillbtn.white{background:#fff;color:#111318}
+.hintpill{height:36px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;color:#C4C6D0}
+.hintpill .kbd{background:transparent;border-color:rgba(255,255,255,.3);color:#E2E2E9}
+.img{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.layer-t{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:44px;line-height:1.1;letter-spacing:1px;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+.dim{position:absolute;inset:0;background:rgba(8,9,12,.62)}
+.typing{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:52px;color:#fff;letter-spacing:1px;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+.typing .cur{display:inline-block;width:3px;height:50px;background:#3B6FD8;vertical-align:-6px;margin-left:4px;box-shadow:none}
+.vslider{position:absolute;left:36px;top:50%;transform:translateY(-50%);width:28px;height:300px;display:flex;justify-content:center}
+.vslider::before{content:"";position:absolute;top:0;bottom:0;width:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:300px solid rgba(255,255,255,.35);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%)}
+.vslider i{position:absolute;top:96px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.vslider b{position:absolute;top:92px;left:36px;font-size:12px;color:#E2E2E9;font-weight:400;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 6px}
+.fontrow{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:flex;gap:8px}
+.fp{height:36px;border-radius:18px;padding:0 16px;display:flex;align-items:center;font-size:15px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.fp.on{background:#fff;color:#111318}
+.colorrow{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:16px;align-items:center}
+.cd{width:30px;height:30px;border-radius:50%;border:2px solid #fff;flex:none}
+.cd.on{width:34px;height:34px;box-shadow:0 0 0 3px #0E0F13,0 0 0 5px #fff}
+.cd.eyedrop{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff}
+.cd.eyedrop svg.i{width:16px;height:16px}
+.textbar{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+.styleA{font-weight:900;font-size:16px}
+.guide{position:absolute;background:#3B6FD8}
+.trashzone{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.08)}
+.trashzone svg.i{width:26px;height:26px}
+.tlabel{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);font-size:13px;color:#C4C6D0;white-space:nowrap}
+.selbox{position:absolute;border:1.5px solid rgba(255,255,255,.9);border-radius:6px}
+.selbox .h{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.selbox .h.br{right:-8px;bottom:-8px}.selbox .h.tl{left:-8px;top:-8px}
+.selbox .x{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:#fff;color:#111318;display:flex;align-items:center;justify-content:center}
+.selbox .x svg.i{width:14px;height:14px;stroke-width:2.6}
+.selbox .rs{position:absolute;right:-12px;bottom:-12px;width:24px;height:24px;border-radius:50%;background:#fff;color:#111318;display:flex;align-items:center;justify-content:center}
+.selbox .rs svg.i{width:14px;height:14px;stroke-width:2.2}
+.floatmenu{position:absolute;display:flex;background:#2A2C32;border-radius:12px;padding:4px;gap:2px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.floatmenu div{height:34px;padding:0 12px;border-radius:9px;display:flex;align-items:center;gap:6px;font-size:13px;color:#E2E2E9}
+.floatmenu svg.i{width:16px;height:16px}
+/* 裁切 */
+.cropwrap{position:relative}
+.cropmask{position:absolute;inset:0;background:rgba(8,9,12,.6);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--l) var(--b),var(--r) var(--b),var(--r) var(--t),var(--l) var(--t))}
+.cropbox{position:absolute;border:2px solid #fff}
+.cropbox .g1,.cropbox .g2{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5)}
+.cropbox .g1{left:33.3%}.cropbox .g2{left:66.6%}
+.cropbox .g3,.cropbox .g4{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.5)}
+.cropbox .g3{top:33.3%}.cropbox .g4{top:66.6%}
+.cropbox .c{position:absolute;width:22px;height:22px;border:4px solid #fff}
+.cropbox .c.tl{left:-4px;top:-4px;border-right:none;border-bottom:none}
+.cropbox .c.tr{right:-4px;top:-4px;border-left:none;border-bottom:none}
+.cropbox .c.bl{left:-4px;bottom:-4px;border-right:none;border-top:none}
+.cropbox .c.br{right:-4px;bottom:-4px;border-left:none;border-top:none}
+.dial{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:420px;height:44px;display:flex;flex-direction:column;align-items:center}
+.ticks{width:420px;height:22px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 1px,transparent 1px 10px);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.ticks.major{position:absolute;top:0;height:22px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.9) 0 2px,transparent 2px 50px);background-position:9px 0}
+.dial .needle{position:absolute;top:-4px;left:209px;width:3px;height:30px;background:#3B6FD8;border-radius:2px}
+.dial .deg{margin-top:6px;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+.ratios{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+.rt{height:40px;border-radius:20px;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:14px;background:rgba(255,255,255,.1);color:#fff}
+.rt.on{background:#fff;color:#111318;font-weight:700}
+.rt i{display:block;border:2px solid currentColor;border-radius:3px}
+/* 拼圖 */
+.collage{display:grid;gap:var(--gap);background:var(--bg);padding:var(--gap);border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.cell{position:relative;overflow:hidden;border-radius:4px}
+.cell.cur{outline:3px solid #3B6FD8;outline-offset:2px}
+.cell.empty{background:#E9EBF1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#44474F;font-size:13px;border:2px dashed #A9ACB6}
+.cell.empty .rbtn{background:#3B6FD8}
+.layouts{position:absolute;left:20px;top:86px;background:#1E2026;border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(2,52px);gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.ly{width:52px;height:52px;border-radius:10px;border:1.5px solid rgba(255,255,255,.25);padding:6px;display:grid;gap:3px}
+.ly i{background:rgba(255,255,255,.45);border-radius:2px}
+.ly.on{border:2px solid #fff;background:rgba(255,255,255,.1)}
+.ly.on i{background:#fff}
+.tray{position:absolute;left:0;right:0;bottom:0;height:150px;background:#16181D;border-top:1px solid rgba(255,255,255,.08);padding:12px 330px 12px 20px;display:flex;flex-direction:column;gap:10px}
+.tray .row1{display:flex;align-items:center;gap:12px}
+.tsearch{height:36px;border-radius:18px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;color:#9A9DA6;width:280px}
+.tsearch svg.i{width:16px;height:16px}
+.tthumbs{display:flex;gap:8px;overflow:hidden;min-width:0}
+.tthumbs .t{width:84px;height:84px;border-radius:10px;flex:none;position:relative;overflow:hidden;font-size:11px;padding:4px}
+.tthumbs .t.used{opacity:.4}
+.tthumbs .t .n{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#3B6FD8;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-shadow:none}
+.ctl2{display:flex;flex-direction:column;gap:10px;position:absolute;right:24px;top:96px}
+.ctl2 .tool>span{min-width:58px;text-align:center}
+/* GIF */
+.timeline{position:absolute;left:24px;bottom:22px;width:700px;display:flex;align-items:center;gap:12px}
+.frames{flex:1;height:56px;border-radius:10px;overflow:hidden;display:flex;position:relative}
+.frames div{flex:1;border-right:1px solid rgba(0,0,0,.3)}
+.range{position:absolute;top:0;bottom:0;border:3px solid #fff;border-radius:10px;left:var(--a);right:var(--b);box-shadow:0 0 0 999px rgba(8,9,12,.55)}
+.range::before,.range::after{content:"";position:absolute;top:50%;width:4px;height:20px;margin-top:-10px;background:#111318;border-radius:2px}
+.range::before{left:2px}.range::after{right:2px}
+.playhead{position:absolute;top:-6px;bottom:-6px;width:3px;background:#3B6FD8;left:var(--p);border-radius:2px}
+.tlabel2{position:absolute;left:24px;bottom:88px;font-size:13px;color:#C4C6D0;white-space:nowrap;display:flex;gap:10px;align-items:center}
+/* 另存 */
+.savesheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:720px;background:#1E2026;border-radius:28px;padding:24px;display:flex;gap:24px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.savesheet .pv{width:260px;height:200px;border-radius:12px;flex:none;position:relative;overflow:hidden}
+.savesheet h2{font-size:22px;font-weight:700;color:#fff}
+.srow2{display:flex;align-items:center;gap:12px;font-size:14px;min-height:44px;border-top:1px solid rgba(255,255,255,.08)}
+.srow2 .k{width:64px;color:#9A9DA6;font-size:13px;flex:none}
+.dtag{height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.25);padding:0 10px;display:flex;align-items:center;gap:6px;font-size:13px;color:#E2E2E9}
+.dtag svg.i{width:14px;height:14px}
+.dtag.add{color:#B1C5FF;border-style:dashed}
+.dsw{width:52px;height:32px;border-radius:16px;background:#B1C5FF;position:relative;flex:none}
+.dsw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#002C71}
+.dseg{display:flex;background:rgba(255,255,255,.08);border-radius:18px;padding:3px;gap:2px}
+.dseg div{height:30px;border-radius:15px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:#C4C6D0}
+.dseg div.on{background:#3F4759;color:#DCE2F9;font-weight:700}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="17" cy="6" r="2.5"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M9.3 10.8l5.4-3.4M9.3 13.2l5.4 3.4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="pc" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></symbol>
+  <symbol id="wmin" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="wmax" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="chevr" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></symbol>
+  <symbol id="selectall" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M5 19l1-4L15.5 5.5a2 2 0 0 1 3 3L9 18z"/><path d="M13.5 7.5l3 3"/></symbol>
+  <symbol id="crop" viewBox="0 0 24 24"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></symbol>
+  <symbol id="collage" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 4v16M12 12h8"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="rotl" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 6 16.5"/></symbol>
+  <symbol id="rotr" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.5 9A8 8 0 1 0 18 16.5"/></symbol>
+  <symbol id="fliph" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7L3 17h5zM16 7l5 10h-5z"/></symbol>
+  <symbol id="flipv" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8L17 3v5zM7 16l10 5v-5z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="import" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="restore" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 5 15"/><path d="M12 8v4l2.5 2"/></symbol>
+  <symbol id="keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19.5 10A8 8 0 1 0 20 14"/></symbol>
+  <symbol id="alignl" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
+  <symbol id="alignc" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+  <symbol id="alignr" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M7 4v14M3.5 14.5L7 18l3.5-3.5M17 20V6M13.5 9.5L17 6l3.5 3.5"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M4.5 10A7.5 7.5 0 0 1 18 7l2 2"/><path d="M20 4v5h-5"/><path d="M19.5 14A7.5 7.5 0 0 1 6 17l-2-2"/><path d="M4 20v-5h5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></symbol>
+  <symbol id="shadow" viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/></symbol>
+  <symbol id="stroke" viewBox="0 0 24 24"><path d="M6 19L12 5l6 14M8.5 14h7"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="M4 7h11M4 12h8M4 17h5M17 6v13M14 16l3 3 3-3"/></symbol>
+  <symbol id="size" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M13 7h7M7 13v7"/></symbol>
+  <symbol id="hdd" viewBox="0 0 24 24"><rect x="3.5" y="13" width="17" height="6.5" rx="2"/><path d="M5 13l2.5-7.5h9L19 13M7 16.3h.01"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 9h8M8 12h8M8 15h5"/></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.6-1.5h2.3a4 4 0 0 0 4-4c0-3.9-3.8-7-8.5-7z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M4 12l16-7-6 15-2.5-6z"/></symbol>
+  <symbol id="wand" viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M6 6l1.2 1.2M10 3.5v1.6M3.5 10h1.6"/></symbol>
+  <symbol id="speed" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.3"/></symbol>
+  <symbol id="brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 .5-2.5 2.5-2.5 5.5 3 0 5-.5 5.5-2.5"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3h.01"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M6 4l12 7-5.5 1.5L10 18z"/></symbol>
+</svg>
+
+
+<!-- E1 編輯器首頁 -->
+<div class="frame" data-name="編輯器-01-打開編輯">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="topl"><div class="rbtn"><svg class="i"><use href="#close"/></svg></div></div>
+    <div class="topc"><div class="rbtn sm off"><svg class="i"><use href="#undo"/></svg></div><div class="rbtn sm off"><svg class="i"><use href="#redo"/></svg></div></div>
+    <div class="tools">
+      <div class="tool"><div class="rbtn"><span class="Aa">Aa</span></div><span>加字</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#crop"/></svg></div><span>裁切</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#collage"/></svg></div><span>拼圖</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#wand"/></svg></div><span>去掉原本的字</span></div>
+    </div>
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div>
+      <div class="layer-t" style="bottom:22px">再開個短會</div>
+    </div>
+    <div class="botl"><div class="hintpill">按住 <span class="kbd">空白鍵</span> 看原圖</div></div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div>
+</div>
+<div class="caption"><b>打開編輯</b>：圖放到最大，其他東西都退到邊上。右邊一排圓鈕是四個工具：加字、裁切、拼圖、去掉原本的字（把圖上原有的字塗掉，改成自己的）。原圖的字會被 OCR 認出來，點一下圖上的字就能直接改。右下是「複製」（不存，直接貼）與「另存新圖」，這兩顆在每個編輯畫面都固定在同一個位置。原圖永遠不會被改。從圖牆進來時，畫面在 200 毫秒內淡入深色，不會突然一黑。</div>
+</div>
+
+<!-- E2 加字：打字中 -->
+<div class="frame" data-name="編輯器-02-加字-打字中">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="bottom:22px">再開個短會</div>
+      <div class="dim"></div>
+      <div class="typing" style="top:26px">老闆說下班前<span class="cur"></span></div>
+    </div>
+    <div class="textbar">
+      <div class="rbtn sm on"><span class="styleA" style="-webkit-text-stroke:1.5px #111318;color:#fff">A</span></div>
+      <div class="rbtn sm"><svg class="i"><use href="#alignc"/></svg></div>
+      <div class="rbtn sm"><svg class="i"><use href="#shadow"/></svg></div>
+    </div>
+    <div class="topr"><div class="pillbtn white" style="height:40px">完成</div></div>
+    <div class="vslider"><i></i><b>52</b></div>
+    <div class="fontrow">
+      <div class="fp on" style="font-weight:900">粗體描邊</div>
+      <div class="fp">正黑</div>
+      <div class="fp" style="font-family:PMingLiU,serif">明體</div>
+      <div class="fp" style="font-family:DFKai-SB,serif">楷書</div>
+      <div class="fp" style="font-weight:700;letter-spacing:2px">圓體</div>
+      <div class="fp" style="font-style:italic">手寫</div>
+      <div class="fp" style="font-family:Consolas,monospace">打字機</div>
+    </div>
+    <div class="colorrow">
+      <div class="cd on" style="background:#fff"></div>
+      <div class="cd" style="background:#111"></div>
+      <div class="cd" style="background:#FFD60A"></div>
+      <div class="cd" style="background:#FF453A"></div>
+      <div class="cd" style="background:#FF9F0A"></div>
+      <div class="cd" style="background:#32D74B"></div>
+      <div class="cd" style="background:#3B6FD8"></div>
+      <div class="cd" style="background:#BF5AF2"></div>
+      <div class="cd" style="background:#FF6FB5"></div>
+      <div class="cd eyedrop"><svg class="i"><use href="#drop"/></svg></div>
+    </div>
+  </div>
+</div>
+<div class="caption"><b>加字（打字中）</b>：按「Aa」或直接點圖上的空白處就開始打字，字就打在圖上，其餘部分變暗。左邊直向滑桿調大小；下面一排是字型（每個按鈕用自己的字型顯示），再下面是顏色，最後一顆是滴管，從圖上取色。上方三個鈕：文字樣式（描邊 → 底框 → 純字，點一下換一種）、對齊、陰影。按「完成」或在圖外點一下就結束打字，按 Esc 放棄這次打的字。</div>
+</div>
+
+<!-- E3 加字：移動、縮放、刪除 -->
+<div class="frame" data-name="編輯器-03-加字-移動與刪除">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="topl"><div class="rbtn"><svg class="i"><use href="#close"/></svg></div></div>
+    <div class="topc"><div class="rbtn sm"><svg class="i"><use href="#undo"/></svg></div><div class="rbtn sm off"><svg class="i"><use href="#redo"/></svg></div></div>
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div>
+      <div class="layer-t" style="bottom:70px;font-size:38px;transform:rotate(-4deg)">再開個短會</div>
+      <div class="guide" style="left:299px;top:0;bottom:0;width:2px"></div>
+      <div class="selbox" style="left:180px;top:252px;width:240px;height:58px;transform:rotate(-4deg)"><div class="x"><svg class="i"><use href="#close"/></svg></div><div class="rs"><svg class="i"><use href="#rotr"/></svg></div></div>
+    </div>
+    <div class="floatmenu" style="left:722px;top:404px"><div><span class="Aa" style="font-size:14px">Aa</span>改字</div><div><svg class="i"><use href="#copy"/></svg>複製一份</div><div><svg class="i"><use href="#layers"/></svg>移到最上層</div></div>
+    <div class="tlabel">拖到這裡刪除</div>
+    <div class="trashzone"><svg class="i"><use href="#trash"/></svg></div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div>
+</div>
+<div class="caption"><b>移動、縮放、刪除文字</b>：拖文字到哪就在哪，經過正中間時出現藍色對齊線並輕輕吸住。拖右下角的圓鈕可以同時縮放與旋轉（滑鼠滾輪也能縮放）。拖動時底部出現垃圾桶，丟進去就刪掉。右鍵（或在文字上停一下）出現小選單：改字、複製一份、移到最上層。Ctrl+Z 復原。</div>
+</div>
+
+<!-- E4 裁切 -->
+<div class="frame" data-name="編輯器-04-裁切與旋轉">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage" style="padding-bottom:110px">
+    <div class="topl"><div class="pillbtn light" style="height:40px">取消</div></div>
+    <div class="topc"><div class="rbtn sm"><svg class="i"><use href="#rotl"/></svg></div><div class="rbtn sm"><svg class="i"><use href="#fliph"/></svg></div><div class="rbtn sm"><svg class="i"><use href="#flipv"/></svg></div><div class="pillbtn light" style="height:36px;font-size:13px;font-weight:400">重設</div></div>
+    <div class="topr"><div class="pillbtn white" style="height:40px">完成</div></div>
+    <div class="cropwrap" style="--l:90px;--t:0px;--r:465px;--b:375px">
+      <div class="img m g5 solo" style="width:560px;height:375px;transform:rotate(0deg)"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+        <div class="layer-t" style="top:22px">老闆說下班前</div>
+        <div class="layer-t" style="bottom:22px">再開個短會</div>
+      </div>
+      <div class="cropmask"></div>
+      <div class="cropbox" style="left:90px;top:0;width:375px;height:375px"><div class="g1"></div><div class="g2"></div><div class="g3"></div><div class="g4"></div><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div></div>
+    </div>
+    <div class="dial"><div class="ticks"></div><div class="ticks major"></div><div class="needle"></div><div class="deg">0°</div></div>
+    <div class="ratios">
+      <div class="rt"><svg class="i" style="width:18px;height:18px"><use href="#image"/></svg>原圖</div>
+      <div class="rt"><i style="width:16px;height:12px;border-style:dashed"></i>自由</div>
+      <div class="rt on"><i style="width:14px;height:14px"></i>1:1</div>
+      <div class="rt"><i style="width:13px;height:16px"></i>4:5</div>
+      <div class="rt"><i style="width:10px;height:17px"></i>9:16</div>
+      <div class="rt"><i style="width:18px;height:10px"></i>16:9</div>
+      <div class="rt"><i style="width:16px;height:12px"></i>4:3</div>
+    </div>
+  </div>
+</div>
+<div class="caption"><b>裁切與旋轉</b>：拖四個角或邊調整範圍，拖圖本身移動位置，九宮格輔助構圖。下面的刻度盤左右拖可以微調角度（±45°，旋轉時自動放大避免出現空白角）。比例一排：原圖、自由、1:1（IG 方形）、4:5、9:16（限時動態）、16:9、4:3。上方是轉 90°、左右翻、上下翻。</div>
+</div>
+
+<!-- E5 拼圖 -->
+<div class="frame" data-name="編輯器-05-拼圖">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 拼圖（3 張）<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage" style="padding-bottom:150px">
+    <div class="topl"><div class="rbtn"><svg class="i"><use href="#close"/></svg></div></div>
+    <div class="topc"><div class="rbtn sm"><svg class="i"><use href="#undo"/></svg></div><div class="rbtn sm off"><svg class="i"><use href="#redo"/></svg></div></div>
+    <div class="layouts">
+      <div class="ly" style="grid-template-rows:1fr 1fr"><i></i><i></i></div>
+      <div class="ly" style="grid-template-columns:1fr 1fr"><i></i><i></i></div>
+      <div class="ly on" style="grid-template-rows:1fr 1fr 1fr"><i></i><i></i><i></i></div>
+      <div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i></i></div>
+      <div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i style="grid-row:span 2"></i><i></i><i></i></div>
+      <div class="ly" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i style="grid-column:span 2"></i><i></i><i></i></div>
+    </div>
+    <div class="collage" style="--gap:6px;--bg:#fff;grid-template-rows:118px 118px 118px;width:300px">
+      <div class="cell m g5" style="font-size:16px"><span>老闆說下班前</span><div class="face sad" style="width:46px;height:46px"><i style="border-width:2.5px"></i></div><span>再開個短會</span></div>
+      <div class="cell m g1 cur" style="font-size:16px"><span>我：</span><div class="face flat" style="width:46px;height:46px"><i style="border-width:2.5px"></i></div><span>好喔</span></div>
+      <div class="cell empty"><div class="rbtn sm"><svg class="i"><use href="#plus"/></svg></div>從下面挑一張，或拖圖進來</div>
+    </div>
+    <div class="floatmenu" style="left:745px;top:250px"><div><svg class="i"><use href="#swap"/></svg>換一張</div><div><svg class="i"><use href="#move"/></svg>調整位置</div><div><svg class="i"><use href="#trash"/></svg>移除</div></div>
+    <div class="ctl2">
+      <div class="tool"><div class="rbtn"><span class="Aa">Aa</span></div><span>加字</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#size"/></svg></div><span>間距 6</span></div>
+      <div class="tool"><div class="rbtn"><div style="width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #fff"></div></div><span>底色</span></div>
+    </div>
+    <div class="tray">
+      <div class="row1"><span class="strong" style="color:#fff;font-size:14px">從梗圖庫挑</span><div class="tsearch"><svg class="i"><use href="#search"/></svg>搜尋圖裡的字</div><div class="grow"></div><span class="small" style="color:#9A9DA6">點一下放進選中的格子，也可以直接拖進去</span></div>
+      <div class="tthumbs">
+        <div class="t m g5 used sz-s"><span>老闆說</span><div class="face sad"><i></i></div><span></span><div class="n">1</div></div>
+        <div class="t m g1 used sz-s"><span>我：</span><div class="face flat"><i></i></div><span>好喔</span><div class="n">2</div></div>
+        <div class="t m g9 sz-s"><span>好喔</span><div class="face flat"><i></i></div><span>並沒有</span></div>
+        <div class="t m g3 sz-s"><span>收到</span><div class="cat"><i></i><b></b></div><span></span></div>
+        <div class="t m g6 sz-s"><span>不接電話</span><div class="face"><i></i></div><span></span></div>
+        <div class="t m g2 sz-s"><span>七小時</span><div class="face flat"><i></i></div><span></span></div>
+        <div class="t m g4 sz-s"><span>晚安</span><div class="face"><i></i></div><span></span></div>
+        <div class="t m g8 sz-s"><span>路過</span><div class="cat"><i></i><b></b></div><span></span></div>
+        <div class="t m g7 sz-s"><span>又來了</span><div class="face sad"><i></i></div><span></span></div>
+        <div class="t m g3 sz-s"><span>謝謝</span><div class="face"><i></i></div><span></span></div>
+        <div class="t m g6 sz-s"><span>真的假的</span><div class="face sad"><i></i></div><span></span></div>
+        <div class="t m g2 sz-s"><span>可以</span><div class="face"><i></i></div><span></span></div>
+      </div>
+    </div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div>
+</div>
+<div class="caption"><b>拼圖</b>：左上選版型（上下 2、左右 2、上下 3、2×2、左大右二、上大下二）。從多選「拼成一張」進來時，選的圖已經依序放好。下面是梗圖庫，點一下放進選中的格子，拖格子可以互換順序。選中的格子有小選單：換一張、調整位置（在格子裡拖動、縮放）、移除。右邊可以在整張拼圖上加字、調間距、換底色。</div>
+</div>
+
+<!-- E6 GIF 加字 -->
+<div class="frame" data-name="編輯器-06-GIF加字">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 五點五十九分（GIF，48 格）<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage" style="padding-bottom:110px">
+    <div class="topl"><div class="rbtn"><svg class="i"><use href="#close"/></svg></div></div>
+    <div class="topc"><div class="rbtn sm"><svg class="i"><use href="#undo"/></svg></div><div class="rbtn sm off"><svg class="i"><use href="#redo"/></svg></div></div>
+    <div class="tools">
+      <div class="tool"><div class="rbtn on"><span class="Aa">Aa</span></div><span>加字</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#crop"/></svg></div><span>裁切</span></div>
+      <div class="tool"><div class="rbtn"><svg class="i"><use href="#speed"/></svg></div><span>速度 1×</span></div>
+      <div class="tool" style="opacity:.4"><div class="rbtn"><svg class="i"><use href="#collage"/></svg></div><span>拼圖（靜態圖才有）</span></div>
+      <div class="tool" style="opacity:.4"><div class="rbtn"><svg class="i"><use href="#wand"/></svg></div><span>去掉原本的字（靜態圖才有）</span></div>
+    </div>
+    <div class="img m g4 solo" style="width:440px;height:440px"><div class="face" style="width:150px;height:150px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:20px">五點五十九分</div>
+      <div class="layer-t" style="bottom:20px;color:#FFD60A">準備衝刺</div>
+      <div class="selbox" style="left:112px;top:368px;width:216px;height:56px"><div class="x"><svg class="i"><use href="#close"/></svg></div><div class="rs"><svg class="i"><use href="#rotr"/></svg></div></div>
+    </div>
+    <div class="tlabel2"><span>選中的文字「準備衝刺」出現在第 25–48 格</span><span class="kbd" style="background:transparent;color:#E2E2E9;border-color:rgba(255,255,255,.3)">拖白框兩端調整</span></div>
+    <div class="timeline">
+      <div class="rbtn"><svg class="i" style="fill:#fff"><use href="#play"/></svg></div>
+      <div class="frames" style="--a:50%;--b:0%">
+        <div class="g4" style="filter:brightness(.8)"></div><div class="g4" style="filter:brightness(.85)"></div><div class="g4" style="filter:brightness(.9)"></div><div class="g4" style="filter:brightness(.95)"></div><div class="g4"></div><div class="g4" style="filter:brightness(1.05)"></div><div class="g4" style="filter:brightness(1.1)"></div><div class="g4" style="filter:brightness(1.05)"></div><div class="g4"></div><div class="g4" style="filter:brightness(.95)"></div><div class="g4" style="filter:brightness(.9)"></div><div class="g4" style="filter:brightness(.85)"></div>
+        <div class="range" style="--a:50%;--b:0%"></div>
+        <div class="playhead" style="--p:62%"></div>
+      </div>
+      <span class="small" style="color:#C4C6D0;font-variant-numeric:tabular-nums;width:72px">1.5／2.4 秒</span>
+    </div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div>
+</div>
+<div class="caption"><b>GIF 加字</b>：動圖照樣能加字、裁切，存出來還是會動。底下的影格條可以播放、拖藍色播放線看任一格；選中一段文字後，白框標出它出現的影格範圍，拖兩端就能讓字晚一點出現或提早消失（預設整段都有）。右邊多一個「速度」：0.5×、1×、1.5×、2×。拼圖與去掉原本的字只對靜態圖，GIF 時停用並寫明原因。</div>
+</div>
+
+<!-- E7 另存 -->
+<div class="frame" data-name="編輯器-07-另存新圖">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px;filter:brightness(.35)"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div><div class="layer-t" style="bottom:22px">再開個短會</div>
+    </div>
+    <div class="savesheet">
+      <div class="pv m g5" style="font-size:20px;padding:10px"><span>老闆說下班前</span><div class="face sad" style="width:60px;height:60px"><i style="border-width:3px"></i></div><span style="color:#FFD60A">我已經下班了</span></div>
+      <div class="grow" style="display:flex;flex-direction:column;gap:4px">
+        <h2>另存成新的一張</h2>
+        <div class="small" style="color:#9A9DA6;margin-bottom:8px">原圖不會被改；新圖會連到原圖，在詳細面板的「改過的版本」看得到</div>
+        <div class="srow2"><span class="k">標籤</span><div class="row gap6" style="flex-wrap:wrap"><div class="dtag">上班</div><div class="dtag">開會</div><div class="dtag">老闆</div><div class="dtag add"><svg class="i"><use href="#plus"/></svg>加標籤</div></div></div>
+        <div class="srow2"><span class="k">備註</span><span style="color:#E2E2E9;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 12px;flex:1">從「老闆說下班前」改的</span></div>
+        <div class="srow2"><span class="k">格式</span><div class="dseg"><div class="on">自動（PNG）</div><div>JPEG</div><div style="opacity:.38">GIF</div></div><span class="small" style="color:#9A9DA6;margin-left:auto">約 196 KB</span></div>
+        <div class="srow2"><span class="k">存好後</span><span class="grow">順便複製，可以直接貼</span><div class="dsw"></div></div>
+        <div class="row gap8" style="justify-content:flex-end;margin-top:10px">
+          <div class="pillbtn light" style="height:40px">繼續改</div>
+          <div class="pillbtn primary" style="height:40px"><svg class="i"><use href="#check"/></svg>另存並複製</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="caption"><b>另存新圖</b>：只問會用到的事。標籤沿用原圖（可增減），備註自動寫來源，格式預設自動（會動的存 GIF，有透明的存 PNG，其他存 PNG），「存好後順便複製」預設開著，按一下就能回聊天視窗貼。按 Ctrl+S 直接用這些預設另存。靜態圖不能選 GIF（灰掉）。</div>
+</div>
+
+<style>
+.ring{width:18px;height:18px;border-radius:50%;background:conic-gradient(#fff 0 62%,rgba(255,255,255,.3) 62% 100%);-webkit-mask:radial-gradient(circle,transparent 5px,#000 6px);mask:radial-gradient(circle,transparent 5px,#000 6px)}
+.ocrbox{position:absolute;border-radius:6px}
+.ocrbox.on{border:2px solid #3B6FD8;background:rgba(59,111,216,.3)}
+.ocrbox.off{border:2px dashed rgba(255,255,255,.85)}
+.ocrbox .ck{position:absolute;left:-34px;top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:#3B6FD8;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #0E0F13}
+.ocrbox .ck svg.i{width:13px;height:13px;stroke-width:3}
+.ocrbox .ck.empty{background:rgba(0,0,0,.25);border:2px solid #fff;box-shadow:none}
+.modeseg{display:flex;background:rgba(255,255,255,.1);border-radius:22px;padding:4px;gap:2px}
+.modeseg div{height:36px;border-radius:18px;padding:0 16px;display:flex;align-items:center;gap:6px;font-size:14px;color:#E2E2E9}
+.modeseg div.on{background:#fff;color:#111318;font-weight:700}
+.modeseg svg.i{width:16px;height:16px}
+.botc{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+.quad{display:grid;grid-template-columns:566px 566px;gap:22px 24px;justify-content:center}
+.qcell{display:flex;flex-direction:column;gap:8px}
+.qcell .nm{font-size:14px;font-weight:700;color:#191C20}
+.qwin{width:566px;height:355px;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.qwin>.ed{transform:scale(.48);transform-origin:top left;box-shadow:none}
+.sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%)}
+.etoast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#E2E2E9;color:#2E3036;border-radius:12px;padding:12px 16px;font-size:15px;display:flex;gap:18px;align-items:center;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.etoast b{color:#2F5FC9}
+.etoast.err{background:#FFDAD6;color:#410002}
+.etoast.err b{color:#BA1A1A}
+.smudge{position:absolute;left:150px;top:14px;width:300px;height:64px;border-radius:10px;background:radial-gradient(ellipse at 40% 50%,rgba(255,255,255,.35),transparent 60%),linear-gradient(90deg,#f07f97,#e3647f 40%,#ef8aa0 60%,#d9566f);filter:blur(3px)}
+.cleanfill{position:absolute;left:140px;top:12px;width:320px;height:68px;background:linear-gradient(160deg,#fc8ba0,#f17a93);filter:blur(6px)}
+.origtag{position:absolute;left:12px;top:12px;height:28px;border-radius:14px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;font-weight:700;padding:0 12px;display:flex;align-items:center;text-shadow:none;letter-spacing:0}
+.ddialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:460px;background:#282A2F;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.ddialog h2{font-size:22px;font-weight:700;color:#fff}
+</style>
+
+<!-- E8 去掉原本的字 -->
+<div class="frame" data-name="編輯器-08-去掉原本的字">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="topl"><div class="pillbtn light" style="height:40px">取消</div></div>
+    <div class="topc"><div class="modeseg"><div class="on"><svg class="i"><use href="#scan"/></svg>自動找字</div><div><svg class="i"><use href="#brush"/></svg>筆刷</div></div></div>
+    <div class="topr"><div class="pillbtn white" style="height:40px">完成</div></div>
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div>
+      <div class="layer-t" style="bottom:22px">再開個短會</div>
+      <div class="ocrbox on" style="left:150px;top:14px;width:300px;height:64px"><div class="ck"><svg class="i"><use href="#check"/></svg></div></div>
+      <div class="ocrbox off" style="left:172px;top:294px;width:256px;height:64px"><div class="ck empty"></div></div>
+    </div>
+    <div class="botc"><div class="hintpill">找到 2 段字，點框選要去掉的；沒框到的改用筆刷塗</div><div class="pillbtn primary">去掉選中的 1 段</div></div>
+  </div>
+</div>
+<div class="caption"><b>去掉原本的字</b>：打開時自動用 OCR 把圖上的字框出來，點框就選或不選。OCR 沒找到的字（例如手寫、斜的），切到「筆刷」直接塗。按「去掉選中的 1 段」後，那塊用周圍的顏色補平；去掉之後可以在原位置打新的字，這就是「改圖上的字」的做法。</div>
+</div>
+
+<!-- E9 去字三種結果與看原圖 -->
+<div class="frame" data-name="編輯器-09-去字結果與看原圖">
+<div class="quad">
+  <div class="qcell"><div class="nm">去字處理中</div><div class="qwin"><div class="ed"><div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前</div><div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div><div class="layer-t" style="bottom:22px">再開個短會</div>
+      <div class="ocrbox on" style="left:150px;top:14px;width:300px;height:64px;overflow:hidden"><div class="sweep"></div></div></div>
+    <div class="botc"><div class="pillbtn primary"><div class="ring"></div>正在去掉…</div></div>
+  </div></div></div></div>
+
+  <div class="qcell"><div class="nm">去掉了</div><div class="qwin"><div class="ed"><div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前</div><div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="cleanfill"></div><div class="layer-t" style="bottom:22px">再開個短會</div></div>
+    <div class="etoast">已去掉 1 段字<b>在這裡打新的字</b></div>
+    <div class="botl"><div class="hintpill">按住 <span class="kbd">空白鍵</span> 比較</div></div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div></div></div></div>
+
+  <div class="qcell"><div class="nm">去不乾淨（背景太複雜）</div><div class="qwin"><div class="ed"><div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前</div><div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="smudge"></div><div class="layer-t" style="bottom:22px">再開個短會</div></div>
+    <div class="etoast err">這塊背景太複雜，補得不乾淨<b>改用底框文字蓋住</b><b>復原</b></div>
+    <div class="botr"><div class="pillbtn light"><svg class="i"><use href="#copy"/></svg>複製</div><div class="pillbtn primary">另存新圖<svg class="i"><use href="#chevr"/></svg></div></div>
+  </div></div></div></div>
+
+  <div class="qcell"><div class="nm">按住空白鍵：看原圖</div><div class="qwin"><div class="ed"><div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前</div><div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div><div class="layer-t" style="bottom:22px">再開個短會</div><div class="origtag">原圖</div></div>
+    <div class="botl"><div class="hintpill" style="background:#fff;color:#111318">正在看原圖，放開回到編輯</div></div>
+  </div></div></div></div>
+</div>
+<div class="caption"><b>去字的三種結果與看原圖</b>：處理中只在被選的框裡掃過一道光，通常不到一秒。成功後提示可以在原位置打新的字。背景太複雜補不乾淨時，直接給兩條路：改用「底框」樣式的文字把那塊蓋住，或復原。任何時候按住空白鍵都能看原圖，左上角標「原圖」，放開回到編輯中的樣子。</div>
+</div>
+
+<!-- E10 捨棄修改 -->
+<div class="frame" data-name="編輯器-10-關閉時捨棄修改">
+<div class="ed">
+  <div class="titlebar"><div class="logo"></div>編輯 · 老闆說下班前<div class="ctl"><span><svg class="i"><use href="#wmin"/></svg></span><span><svg class="i"><use href="#wmax"/></svg></span><span><svg class="i"><use href="#close"/></svg></span></div></div>
+  <div class="stage">
+    <div class="img m g5 solo" style="width:600px;height:375px;filter:brightness(.35)"><div class="face sad" style="width:130px;height:130px"><i style="border-width:5px"></i></div>
+      <div class="layer-t" style="top:22px">老闆說下班前</div><div class="layer-t" style="bottom:22px;color:#FFD60A">我已經下班了</div></div>
+    <div class="ddialog">
+      <h2>要捨棄這次的修改嗎？</h2>
+      <div style="font-size:14px;color:#C4C6D0;line-height:1.6">加了 1 段字、去掉 1 段字，還沒另存。原圖本來就不會被改。</div>
+      <div class="row gap8" style="justify-content:flex-end;margin-top:6px">
+        <div class="pillbtn" style="height:40px;color:#FFB4AB;padding:0 12px">捨棄</div>
+        <div class="pillbtn light" style="height:40px">繼續改</div>
+        <div class="pillbtn primary" style="height:40px">另存新圖</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="caption"><b>關閉時有沒存的修改</b>：按左上的關閉、視窗的 X 或 Esc 時，只要有改過就問一次，並寫出改了什麼。三個選擇：捨棄、繼續改、另存新圖。沒改過就直接關，不問。</div>
+</div>
+</body>
+</html>

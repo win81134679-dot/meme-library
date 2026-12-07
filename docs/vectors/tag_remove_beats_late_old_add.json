@@ -1,0 +1,95 @@
+{
+ "name": "tag_remove_beats_late_old_add",
+ "description": "TagRemove 留下的 false 擋住晚到的舊 TagAdd；新的 TagAdd 照常加。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 5,
+   "at": 1765000005000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "心累"
+   }
+  },
+  {
+   "seq": 3,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 6,
+   "at": 1765000006000,
+   "op": {
+    "type": "tag_remove",
+    "id": "01KC0000000000000000000007",
+    "tag": "心累"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 4,
+   "at": 1765000004000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "心累"
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 7,
+   "at": 1765000007000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "週五"
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [
+     "週五"
+    ],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}

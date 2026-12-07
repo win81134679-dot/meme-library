@@ -1,0 +1,6 @@
+{
+  "description": "JSON 是空物件",
+  "now_ms": 1765000000000,
+  "encoded": "memelib:1:e30",
+  "expect": "bad_payload"
+}

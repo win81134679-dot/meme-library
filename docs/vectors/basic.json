@@ -1,0 +1,95 @@
+{
+ "name": "basic",
+ "description": "一張圖從收進來到加備註、標籤、收藏、被用一次。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "set_note",
+    "id": "01KC0000000000000000000007",
+    "note": "週五下午"
+   }
+  },
+  {
+   "seq": 3,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "加班"
+   }
+  },
+  {
+   "seq": 4,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 4,
+   "at": 1765000004000,
+   "op": {
+    "type": "set_favorite",
+    "id": "01KC0000000000000000000007",
+    "on": true
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 5,
+   "at": 1765000005000,
+   "op": {
+    "type": "used",
+    "id": "01KC0000000000000000000007",
+    "at": 1765000005000
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "週五下午",
+    "tags": [
+     "加班"
+    ],
+    "favorite": true,
+    "use_count": 1,
+    "last_used_at": 1765000005000,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}

@@ -1,0 +1,6 @@
+{
+  "description": "前綴寫第 1 版、JSON 裡的 v 是 2",
+  "now_ms": 1765000000000,
+  "encoded": "memelib:1:eyJ2IjoyLCJwY19uYW1lIjoi5oiR55qE6Zu76IWmIiwiYWRkcnMiOlsiMTkyLjE2OC4yNS40OjQ1NzkwIl0sInBhaXJfdG9rZW4iOiJrM0pkOC1Rd194OVpwMkxtTjR2Qjd0WWgiLCJleHBpcmVzX2F0IjoxNzY1MDAwMzAwMDAwLCJjbG91ZCI6bnVsbH0",
+  "expect": "version_mismatch"
+}

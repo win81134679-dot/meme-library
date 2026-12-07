@@ -1,0 +1,135 @@
+{
+ "name": "restore",
+ "description": "Restore 比 Delete 新就回到圖牆、墳碑期間的標籤看得到；比 Delete 舊的 Restore 無效。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000008",
+    "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 3,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 3,
+   "at": 1765000003000,
+   "op": {
+    "type": "delete",
+    "id": "01KC0000000000000000000007"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 4,
+   "at": 1765000004000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "加班"
+   }
+  },
+  {
+   "seq": 4,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 5,
+   "at": 1765000005000,
+   "op": {
+    "type": "restore",
+    "id": "01KC0000000000000000000007"
+   }
+  },
+  {
+   "seq": 5,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 8,
+   "at": 1765000008000,
+   "op": {
+    "type": "delete",
+    "id": "01KC0000000000000000000008"
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 6,
+   "at": 1765000006000,
+   "op": {
+    "type": "restore",
+    "id": "01KC0000000000000000000008"
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "new",
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [
+     "加班"
+    ],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   },
+   {
+    "id": "01KC0000000000000000000008",
+    "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "note": "",
+    "tags": [],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": 1765000008000
+   }
+  ],
+  "pending": []
+ }
+}

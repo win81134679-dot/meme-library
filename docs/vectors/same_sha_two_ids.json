@@ -1,0 +1,91 @@
+{
+ "name": "same_sha_two_ids",
+ "description": "同一張圖在兩台各自收進來（同 sha256、不同 id）：兩張都留，各自的標籤不混。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-1",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000009",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-1",
+   "lamport": 2,
+   "at": 1765000002000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000009",
+    "tag": "手機收的"
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   },
+   {
+    "id": "01KC0000000000000000000009",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "",
+    "tags": [
+     "手機收的"
+    ],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}

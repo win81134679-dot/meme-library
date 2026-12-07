@@ -1,0 +1,107 @@
+{
+ "status_public": {
+  "app": "meme",
+  "protocol": 1,
+  "version": "0.1.0",
+  "device": "01KC0PCPC000000000000000PC",
+  "name": "我的電腦",
+  "paired": false,
+  "head": null,
+  "have_from_you": null
+ },
+ "status_paired": {
+  "app": "meme",
+  "protocol": 1,
+  "version": "0.1.0",
+  "device": "01KC0PCPC000000000000000PC",
+  "name": "我的電腦",
+  "paired": true,
+  "head": 1234,
+  "have_from_you": 17
+ },
+ "pair_request": {
+  "pin": "042137",
+  "device": "phone-1",
+  "name": "Pixel 9"
+ },
+ "pair_request_qr": {
+  "pair_token": "example-pair-token-0123456789abcdefghijklmn",
+  "device": "phone-1",
+  "name": "Pixel 9"
+ },
+ "pair_response": {
+  "token": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+  "device": "01KC0PCPC000000000000000PC",
+  "name": "我的電腦"
+ },
+ "page": {
+  "changes": [
+   {
+    "seq": 1,
+    "device": "01KC0PCPC000000000000000PC",
+    "lamport": 1,
+    "at": 1765000001000,
+    "op": {
+     "type": "add_meme",
+     "id": "01KC0000000000000000000007",
+     "sha256": "abababababababababababababababababababababababababababababababab",
+     "phash": "0000000000000001",
+     "kind": "png",
+     "width": 10,
+     "height": 10,
+     "bytes": 100,
+     "added_at": 1765000000000,
+     "source": {
+      "type": "clipboard"
+     },
+     "derived_from": null
+    }
+   },
+   {
+    "seq": 1,
+    "device": "phone-1",
+    "lamport": 2,
+    "at": 1765000002000,
+    "op": {
+     "type": "used",
+     "id": "01KC0000000000000000000007",
+     "at": 1765000002000
+    }
+   }
+  ],
+  "next": 2,
+  "head": 9,
+  "more": true
+ },
+ "push_request": {
+  "changes": [
+   {
+    "seq": 2,
+    "device": "phone-1",
+    "lamport": 3,
+    "at": 1765000003000,
+    "op": {
+     "type": "tag_add",
+     "id": "01KC0000000000000000000007",
+     "tag": "加班"
+    }
+   }
+  ]
+ },
+ "push_response": {
+  "results": [
+   "new",
+   "duplicate"
+  ]
+ },
+ "missing_blobs": {
+  "missing": [
+   "abababababababababababababababababababababababababababababababab",
+   "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+  ]
+ },
+ "error": {
+  "error": "unauthorized",
+  "message": "沒有配對或權杖失效"
+ }
+}

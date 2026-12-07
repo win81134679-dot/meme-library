@@ -1,0 +1,27 @@
+[package]
+name = "meme-cli"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "meme"
+path = "src/main.rs"
+
+[dependencies]
+meme-core.workspace = true
+meme-server.workspace = true
+clap.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+qrcodegen = "1.8.0"
+
+[target.'cfg(windows)'.dependencies]
+clipboard-win = "5.4.3"
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+image.workspace = true
+rusqlite.workspace = true
+tempfile.workspace = true

@@ -1,0 +1,21 @@
+{
+  "description": "沒有電腦位址、只有雲端：手機不在 VPN 上也能用",
+  "now_ms": 1765000000000,
+  "encoded": "memelib:1:eyJ2IjoxLCJwY19uYW1lIjoi5oiR55qE6Zu76IWmIiwiYWRkcnMiOltdLCJwYWlyX3Rva2VuIjoiazNKZDgtUXdfeDlacDJMbU40dkI3dFloIiwiZXhwaXJlc19hdCI6MTc2NTAwMDMwMDAwMCwiY2xvdWQiOnsiZW5kcG9pbnQiOiJodHRwczovL2FjY3QucjIuY2xvdWRmbGFyZXN0b3JhZ2UuY29tIiwiYnVja2V0IjoibWVtZXMiLCJyZWdpb24iOiJhdXRvIiwiYWNjZXNzX2tleSI6IkFLRVhBTVBMRTAxMjM0NTY3ODkiLCJzZWNyZXQiOiJzZWNyZXQtZm9yLXRlc3RzLW9ubHkiLCJhZGRyZXNzaW5nIjoicGF0aCJ9fQ",
+  "expect": "ok",
+  "payload": {
+    "v": 1,
+    "pc_name": "我的電腦",
+    "addrs": [],
+    "pair_token": "k3Jd8-Qw_x9Zp2LmN4vB7tYh",
+    "expires_at": 1765000300000,
+    "cloud": {
+      "endpoint": "https://acct.r2.cloudflarestorage.com",
+      "bucket": "memes",
+      "region": "auto",
+      "access_key": "AKEXAMPLE0123456789",
+      "secret": "secret-for-tests-only",
+      "addressing": "path"
+    }
+  }
+}

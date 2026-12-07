@@ -1,0 +1,6 @@
+{
+  "description": "base64url 裡有不合法的字元",
+  "now_ms": 1765000000000,
+  "encoded": "memelib:1:***not-base64***",
+  "expect": "bad_encoding"
+}

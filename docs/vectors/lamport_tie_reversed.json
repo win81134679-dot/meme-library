@@ -1,0 +1,119 @@
+{
+ "name": "lamport_tie_reversed",
+ "description": "跟 lamport_tie 同一批 Change，每組平手的兩筆對調順序，結果相同。",
+ "changes": [
+  {
+   "seq": 1,
+   "device": "01KC0PCPC000000000000000PC",
+   "lamport": 1,
+   "at": 1765000001000,
+   "op": {
+    "type": "add_meme",
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "phash": "0000000000000001",
+    "kind": "png",
+    "width": 10,
+    "height": 10,
+    "bytes": 100,
+    "added_at": 1765000000000,
+    "source": {
+     "type": "clipboard"
+    },
+    "derived_from": null
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-b",
+   "lamport": 5,
+   "at": 1765000005000,
+   "op": {
+    "type": "set_note",
+    "id": "01KC0000000000000000000007",
+    "note": "b 寫的"
+   }
+  },
+  {
+   "seq": 1,
+   "device": "phone-a",
+   "lamport": 5,
+   "at": 1765000005000,
+   "op": {
+    "type": "set_note",
+    "id": "01KC0000000000000000000007",
+    "note": "a 寫的"
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-a",
+   "lamport": 6,
+   "at": 1765000006000,
+   "op": {
+    "type": "tag_remove",
+    "id": "01KC0000000000000000000007",
+    "tag": "x"
+   }
+  },
+  {
+   "seq": 2,
+   "device": "phone-b",
+   "lamport": 6,
+   "at": 1765000006000,
+   "op": {
+    "type": "tag_add",
+    "id": "01KC0000000000000000000007",
+    "tag": "x"
+   }
+  },
+  {
+   "seq": 3,
+   "device": "phone-b",
+   "lamport": 7,
+   "at": 1765000007000,
+   "op": {
+    "type": "set_favorite",
+    "id": "01KC0000000000000000000007",
+    "on": false
+   }
+  },
+  {
+   "seq": 3,
+   "device": "phone-a",
+   "lamport": 7,
+   "at": 1765000007000,
+   "op": {
+    "type": "set_favorite",
+    "id": "01KC0000000000000000000007",
+    "on": true
+   }
+  }
+ ],
+ "expect": {
+  "results": [
+   "new",
+   "new",
+   "new",
+   "new",
+   "new",
+   "new",
+   "new"
+  ],
+  "memes": [
+   {
+    "id": "01KC0000000000000000000007",
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "note": "b 寫的",
+    "tags": [
+     "x"
+    ],
+    "favorite": false,
+    "use_count": 0,
+    "last_used_at": null,
+    "deleted_at": null
+   }
+  ],
+  "pending": []
+ }
+}
